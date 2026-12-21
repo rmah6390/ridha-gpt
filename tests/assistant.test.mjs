@@ -2,12 +2,22 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { profileAnswer } from '../frontend/src/lib/profileAnswers.mjs';
-import { handler } from '../netlify/functions/ask.mjs';
+import portfolioAnswer, { config } from '../netlify/functions/portfolio-answer.mjs';
+import { handler as legacyAsk } from '../netlify/functions/ask.mjs';
 import { handler as stream } from '../netlify/functions/ask-stream.js';
 import { cleanHistory, retrievalQuestion } from '../frontend/src/lib/conversation.mjs';
 import { getOpenAI } from '../netlify/functions/_shared/rag.mjs';
 
 const profile = JSON.parse(await fs.readFile(new URL('../frontend/src/data/resume.json', import.meta.url)));
+const origin = 'https://ridha-gpts.netlify.app';
+const handler = async (event) => {
+  const target = origin + '/api/ask?' + new URLSearchParams(event.queryStringParameters || {}).toString();
+  const response = await portfolioAnswer(new Request(target, {
+    method: event.httpMethod,
+    ...(event.httpMethod === 'POST' ? { body: event.body } : {})
+  }));
+  return { statusCode: response.status, headers: response.headers, body: await response.text() };
+};
 const ask = (question, history = []) => handler({ httpMethod: 'POST', body: JSON.stringify({ question, history }) });
 
 test('profile answers supported recruiter questions without fabricating facts', () => {
@@ -60,9 +70,25 @@ test('missing API key and invalid input', async () => {
   assert.equal((await ask('x'.repeat(601))).statusCode, 400);
   assert.equal((await handler({ httpMethod: 'POST', body: '{' })).statusCode, 400);
   assert.equal((await handler({ httpMethod: 'DELETE' })).statusCode, 405);
-  const streamed = await stream({ httpMethod: 'GET', queryStringParameters: { q: 'contact' } });
+  const streamed = await handler({ httpMethod: 'GET', queryStringParameters: { q: 'contact', format: 'sse' } });
   assert.equal(streamed.statusCode, 200);
+  assert.match(streamed.headers.get('content-type'), /text\/event-stream/);
   assert.match(streamed.body, /rmah6390@gmail.com/);
+});
+
+test('paid requests share one rate-limited route, including legacy clients', async () => {
+  assert.deepEqual(config, {
+    path: '/api/ask',
+    rateLimit: { windowLimit: 10, windowSize: 180, aggregateBy: ['ip', 'domain'] }
+  });
+  const old = await legacyAsk({ httpMethod: 'POST', body: '{"question":"skills"}' });
+  assert.equal(old.statusCode, 307);
+  assert.equal(old.headers.Location, '/api/ask');
+  const oldStream = await stream({ httpMethod: 'GET', queryStringParameters: { q: 'contact' } });
+  assert.equal(oldStream.statusCode, 307);
+  assert.equal(oldStream.headers.Location, '/api/ask?q=contact&format=sse');
+  const bypass = await portfolioAnswer(new Request(origin + '/.netlify/functions/portfolio-answer?q=skills'));
+  assert.equal(bypass.status, 404);
 });
 
 test('AI works when available and quota error falls back without exposing billing details', async () => {

@@ -51,10 +51,14 @@ export default function App() {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ question, history }), signal: controller.signal
       });
-      if (!result.ok) throw new Error('Unavailable');
-      const data = await result.json();
-      if (typeof data.answer !== 'string' || !data.answer.trim()) throw new Error('Empty response');
-      reply = { content: data.answer, mode: data.mode === 'profile' ? 'profile' : 'ai' };
+      if (result.status === 429) {
+        reply = { content: profileAnswer(question, profile, history), mode: 'profile', rateLimited: true };
+      } else {
+        if (!result.ok) throw new Error('Unavailable');
+        const data = await result.json();
+        if (typeof data.answer !== 'string' || !data.answer.trim()) throw new Error('Empty response');
+        reply = { content: data.answer, mode: data.mode === 'profile' ? 'profile' : 'ai' };
+      }
     } catch {
       // The public profile is also bundled locally, so static hosting/network failures
       // never leave a recruiter staring at infrastructure errors.
@@ -141,6 +145,7 @@ export default function App() {
                 {m.role === 'assistant' && <span className="message-avatar" aria-hidden="true">R.</span>}
                 <div className="message-inner">
                   <div className="message-name">{m.role === 'user' ? 'You' : 'Ridha-GPT'}{m.mode === 'profile' && <span className="mode-label">Profile answer</span>}</div>
+                  {m.rateLimited && <p className="rate-notice">Live AI is taking a short break. You can still explore Ridha’s profile here.</p>}
                   <div className="message-content"><AnswerText content={m.content}/></div>
                   {m.role === 'assistant' && <button className="copy-button" onClick={() => copy(m.content, i)} aria-label="Copy answer">{copied === i ? '✓ Copied' : '▢ Copy'}</button>}
                 </div>
