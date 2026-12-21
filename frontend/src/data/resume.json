@@ -18,21 +18,80 @@
     "linkedin": "https://www.linkedin.com/in/ridha-mahmood"
   },
   "technical_skills": {
-    "programming_languages": ["Python", "Java", "SQL", "TypeScript", "JavaScript", "C", "HTML", "CSS", "React", "Node.js"],
-    "cloud_systems": ["AWS", "Amazon Connect", "Amazon Bedrock", "Amazon Q in Connect", "Contact Lens", "AWS Lambda", "EventBridge", "EC2", "Serverless Architecture", "Linux/Unix", "REST APIs", "WebSockets", "Git/GitHub", "GitHub Copilot", "Claude Code"],
-    "testing_qa": ["End-to-End Testing", "Regression Testing", "Test Case Development", "QA Validation", "Defect Analysis", "Root Cause Analysis", "Debugging", "Agile/SDLC"],
-    "ai_ml": ["Large Language Models (LLMs)", "Generative AI", "Prompt Engineering", "Retrieval-Augmented Generation (RAG)", "Embeddings", "Intent Classification", "Multi-Agent Orchestration", "Hallucination Detection"],
-    "security_networking": ["TCP/IP", "UDP", "Routing Protocols", "Wireshark", "OpenSSL", "Kali Linux", "NIST", "ISO 27001", "SOC 2"],
+    "programming_languages": [
+      "Python",
+      "Java",
+      "SQL",
+      "TypeScript",
+      "JavaScript",
+      "C",
+      "HTML",
+      "CSS",
+      "React",
+      "Node.js",
+      "Object-Oriented Programming (OOP)"
+    ],
+    "cloud_systems": [
+      "AWS",
+      "Amazon Connect",
+      "Amazon Bedrock",
+      "Amazon Q in Connect",
+      "Contact Lens",
+      "AWS Lambda",
+      "EventBridge",
+      "EC2",
+      "Serverless Architecture",
+      "Linux/Unix",
+      "REST APIs",
+      "WebSockets",
+      "Git/GitHub",
+      "GitHub Copilot",
+      "Claude Code",
+      "Cloud Infrastructure",
+      "Systems Integration"
+    ],
+    "testing_qa": [
+      "End-to-End Testing",
+      "Regression Testing",
+      "Test Case Development",
+      "QA Validation",
+      "Defect Analysis",
+      "Root Cause Analysis",
+      "Debugging",
+      "Agile/SDLC",
+      "Technical Troubleshooting"
+    ],
+    "ai_ml": [
+      "Large Language Models (LLMs)",
+      "Generative AI",
+      "Prompt Engineering",
+      "Retrieval-Augmented Generation (RAG)",
+      "Embeddings",
+      "Intent Classification",
+      "Multi-Agent Orchestration",
+      "Hallucination Detection",
+      "LLM Evaluation"
+    ],
+    "security_networking": [
+      "TCP/IP",
+      "UDP",
+      "Routing Protocols",
+      "Wireshark",
+      "OpenSSL",
+      "Kali Linux",
+      "NIST",
+      "ISO 27001",
+      "SOC 2"
+    ],
     "certifications": [
       "HackerRank Software Engineer Intern (2025)",
-      "Microsoft Azure Database Administrator Associate (2023)",
       "Google: Troubleshooting and Debugging Techniques (2025)",
       "Google: Using Python to Interact with the OS (2025)",
       "Google: Configuration Management and the Cloud (2025)"
     ],
     "honors_programs": [
       "Commonwealth Cyber Initiative (CCI) Scholar, NoVa Node (2025)",
-      "Dean's List (Spring 2022, Spring 2024, Spring 2025, Summer 2025, Summer 2026)"
+      "Dean's List (Spring 2025, Summer 2026, Fall 2026)"
     ]
   },
   "experience": [
@@ -42,7 +101,13 @@
       "location": "McLean, VA (Remote)",
       "start": "May 2026",
       "end": "October 2026",
-      "aliases": ["Maximus", "MVA", "Maximus Virtual Assistant", "CX AI Innovation", "systems engineering intern"],
+      "aliases": [
+        "Maximus",
+        "MVA",
+        "Maximus Virtual Assistant",
+        "CX AI Innovation",
+        "systems engineering intern"
+      ],
       "overview": "At Maximus, Ridha helped develop and test the Maximus Virtual Assistant, an AI-powered call-routing and multi-agent orchestration platform built on Amazon Connect, Amazon Bedrock, and Amazon Q in Connect. She also worked on intent classification, regression testing, and real-time dashboard integrations.",
       "bullets": [
         "She helped develop and test three specialist AI agents for Account, Repayment, and Appeals, with cross-specialist hand-offs and three-tier identity verification backed by a server-side authentication gate.",
@@ -58,7 +123,18 @@
       "location": "Fairfax, VA (Hybrid)",
       "start": "August 2026",
       "end": "Present",
-      "aliases": ["George Mason University", "GMU", "teaching assistant", "undergraduate teaching assistant", "TA", "UTA", "CS 405", "CS405", "ethics and law", "teaching"],
+      "aliases": [
+        "George Mason University",
+        "GMU",
+        "teaching assistant",
+        "undergraduate teaching assistant",
+        "TA",
+        "UTA",
+        "CS 405",
+        "CS405",
+        "ethics and law",
+        "teaching"
+      ],
       "overview": "Ridha currently works as an undergraduate teaching assistant at George Mason University for CS 405, Ethics and Law. She supports instruction across four course sections, holds office hours, and provides feedback on computing ethics and technology law assignments.",
       "bullets": [
         "She supports instruction across four sections of the 400-level course, holds office hours, and answers student questions.",
@@ -71,21 +147,35 @@
       "location": "McKinney, TX (Remote)",
       "start": "November 2025",
       "end": "January 2026",
-      "aliases": ["SyncData.ai", "SyncData", "Fisherman", "AI Analyst Intern", "CCI internship"],
-      "overview": "As a Software Engineer and AI Analyst Intern at SyncData.ai, Ridha developed frontend features for the Fisherman data security product and automated compliance documentation using Python. She was selected for this competitive winter internship through the Commonwealth Cyber Initiative Scholar Program.",
+      "aliases": [
+        "SyncData.ai",
+        "SyncData",
+        "Fisherman",
+        "AI Analyst Intern",
+        "CCI internship"
+      ],
+      "overview": "As a Software Engineer and AI Analyst Intern at SyncData.ai, Ridha developed React frontend features for the Fisherman data security product and automated compliance documentation using Python. She was selected for this competitive winter internship through the Commonwealth Cyber Initiative Scholar Program.",
       "bullets": [
         "She was selected as a Commonwealth Cyber Initiative Scholar for a competitive winter internship in cybersecurity and AI.",
-        "She developed frontend features for the Fisherman data security product, improving data risk review workflows.",
+        "She developed React frontend features for the Fisherman data security product, improving data risk review workflows.",
         "She automated compliance documentation with Python scripts aligned with three security frameworks: NIST, ISO 27001, and SOC 2."
       ]
     },
     {
       "company": "DLT Solutions (TD SYNNEX)",
-      "role": "AP Specialist | Automation and Data Integrity",
+      "role": "Accounts Payable Specialist | Automation and Data Integrity",
       "location": "Herndon, VA (Hybrid)",
       "start": "March 2022",
       "end": "May 2026",
-      "aliases": ["DLT", "DLT Solutions", "TD SYNNEX", "AP Specialist", "accounts payable", "invoice", "finance"],
+      "aliases": [
+        "DLT",
+        "DLT Solutions",
+        "TD SYNNEX",
+        "AP Specialist",
+        "accounts payable",
+        "invoice",
+        "finance"
+      ],
       "overview": "At DLT Solutions, Ridha worked in automation and data integrity, using Microsoft Power Automate to streamline invoice approvals and reduce manual touches by 50%. She also validated invoice data in Microsoft Dynamics NAV and Excel to improve reconciliation and reporting quality.",
       "bullets": [
         "She maintained Microsoft Power Automate workflows for invoice intake and approvals, automating multi-step routing and exception handling to reduce manual touches by 50%.",
@@ -96,18 +186,32 @@
   "projects": [
     {
       "name": "Ridha-GPT | Personal Profile Assistant",
-      "aliases": ["Ridha-GPT", "RidhaGPT", "personal profile assistant", "personal assistant", "this website", "this assistant", "portfolio assistant"],
-      "desc": "Ridha built Ridha-GPT, a conversational profile assistant that uses React, Netlify Functions, and the OpenAI API to answer questions about her professional experience.",
+      "aliases": [
+        "Ridha-GPT",
+        "RidhaGPT",
+        "personal profile assistant",
+        "personal assistant",
+        "this website",
+        "this assistant",
+        "portfolio assistant"
+      ],
+      "desc": "Ridha built Ridha-GPT, a conversational profile assistant that uses React, Node.js, Netlify Functions, and the OpenAI API to answer questions about her professional experience.",
       "details": [
-        "She implemented a retrieval-augmented generation (RAG) pipeline with embeddings and cosine similarity to ground answers in her profile data.",
-        "She deployed the application on Netlify with secure server-side API key management and a profile-based fallback for API outages."
+        "She implemented a retrieval-augmented generation (RAG) pipeline with embeddings and cosine similarity to ground LLM responses in her profile data and support contextual follow-up questions.",
+        "She implemented rate limiting, secure server-side API key management, and a résumé-based fallback for API limits or outages."
       ],
       "live": "https://ridha-gpts.netlify.app",
       "repo": "https://github.com/rmah6390/ridha-gpt"
     },
     {
       "name": "Safefier | AI Safety Layer (GMU PatriotHacks 2025)",
-      "aliases": ["Safefier", "PatriotHacks", "AI safety layer", "hackathon", "safety filter"],
+      "aliases": [
+        "Safefier",
+        "PatriotHacks",
+        "AI safety layer",
+        "hackathon",
+        "safety filter"
+      ],
       "desc": "Ridha built Safefier at GMU PatriotHacks 2025, an AI safety layer with a real-time filtering pipeline that flags unsafe or potentially hallucinated chatbot responses.",
       "details": [
         "She wrote backend safety checks and test cases, shipping a working prototype during the 60-hour hackathon."
@@ -121,11 +225,18 @@
       "school": "George Mason University (GMU)",
       "location": "Fairfax, VA",
       "expected_graduation": "Spring 2027",
-      "coursework": ["Data Structures & Algorithms", "Operating Systems", "Computer Networking", "Secure Programming"]
+      "coursework": [
+        "Data Structures & Algorithms",
+        "Operating Systems",
+        "Computer Networking",
+        "Secure Programming"
+      ]
     }
   ],
   "links": {
     "github": "https://github.com/rmah6390",
-    "linkedin_full": "https://www.linkedin.com/in/ridha-mahmood"
+    "linkedin_full": "https://www.linkedin.com/in/ridha-mahmood",
+    "resume": "https://ridhamahmood.com/Ridha_Mahmood_Resume.pdf",
+    "portfolio": "https://ridhamahmood.com"
   }
 }

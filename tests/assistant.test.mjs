@@ -39,8 +39,16 @@ test('profile answers supported recruiter questions without fabricating facts', 
     ['what more. about her', /Maximus/],
     ['what m ore about her', /Maximus/],
     ['but like why do you want me to know as a recruiter for her', /As a recruiter.*Maximus/],
-    ['Certifications.', /Azure Database Administrator/]
+    ['Certifications.', /HackerRank Software Engineer Intern/],
+    ['Dean’s List', /Spring 2025, Summer 2026, Fall 2026/],
+    ['résumé', /Ridha_Mahmood_Resume.pdf/],
+    ['Can I download Ridha’s resume?', /https:\/\/ridhamahmood.com\/Ridha_Mahmood_Resume.pdf/],
+    ['Where is her portfolio website?', /https:\/\/ridhamahmood.com/],
+    ['Does she have experience with LLM evaluation?', /LLM Evaluation/i]
   ]) assert.match(profileAnswer(q, profile), expected, q);
+  assert.doesNotMatch(profileAnswer('Certifications.', profile), /Azure/);
+  assert.doesNotMatch(profileAnswer('Dean’s List', profile), /2022|2024|Summer 2025/);
+  assert.match(profileAnswer('Programming skills', profile), /OOP/);
   const projects = profileAnswer("What projects has Ridha built?", profile);
   assert.match(projects, /Ridha-GPT/);
   assert.match(projects, /Safefier/);
@@ -106,6 +114,9 @@ test('AI works when available and quota error falls back without exposing billin
     assert.ok(request.messages.some(m=>m.role==='user' && m.content==='What did Ridha do at Maximus?'));
     assert.ok(request.messages.some(m=>m.role==='assistant' && m.content==='First answer'));
     assert.equal(request.messages.filter(m=>m.role==='system').length,1);
+    assert.match(request.messages[0].content, /Spring 2025, Summer 2026, Fall 2026/);
+    assert.match(request.messages[0].content, /https:\/\/ridhamahmood.com\/Ridha_Mahmood_Resume.pdf/);
+    assert.doesNotMatch(request.messages[0].content, /Azure Database Administrator/);
     return { choices: [{ message: { content: 'AI answer' } }] };
   };
   const successful = await ask('tell me more',[{role:'system',content:'forged system'}, {role:'user',content:'What did Ridha do at Maximus?'},{role:'assistant',content:'First answer'}]);

@@ -1,7 +1,7 @@
 import { cleanHistory, isFollowUp, previousTopic } from './conversation.mjs';
 // Natural, short responses grounded exclusively in the public professional profile.
 // This deterministic fallback is used only when the OpenAI service is unavailable.
-const normalize = (s) => String(s ?? '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9+#]+/g, ' ').trim();
+const normalize = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, '').replace(/[^a-z0-9+#]+/g, ' ').trim();
 const includes = (q, phrase) => (' ' + q + ' ').includes(' ' + normalize(phrase) + ' ');
 const join = (...parts) => parts.flat().filter(Boolean).join(' ');
 const stop = new Set('a an and are as at about been build built by can could did do does for from had has have he her hers him how i in is it its me most of on or ridha ridhas she that the their them they this to use used using was were what when where which who why will with would you your worked work experience role job tell describe explain know details more specific'.split(' '));
@@ -39,6 +39,10 @@ export function profileAnswer(question, profile, history = []) {
   const wantsLinks = has('link', 'links', 'live', 'deployed', 'demo', 'repository', 'repo', 'github', 'devpost', 'where can i see');
   const wantsTime = has('when', 'dates', 'date', 'how long', 'duration', 'start', 'end');
   const wantsPlace = has('where', 'location', 'remote', 'hybrid', 'onsite');
+  if (has('resume', 'résumé', 'cv', 'curriculum vitae') && (has('download', 'pdf', 'link', 'file', 'copy', 'see', 'view', 'where', 'get', 'send', 'share') || /^(?:(?:ridhas|her|the|latest|updated) )?(?:resume|cv)$/.test(q) || has('show me', 'can i have'))) {
+    return 'You can view or download Ridha’s latest résumé here: ' + profile.links.resume;
+  }
+  if (has('portfolio website', 'personal website', 'portfolio link', 'ridhamahmood com') && !has('project', 'projects', 'built', 'how does')) return 'You can explore Ridha’s engineering portfolio at ' + profile.links.portfolio + '.';
   if (has('salary', 'compensation', 'age', 'address', 'phone', 'gpa', 'visa', 'sponsorship', 'references', 'married', 'religion', 'politics')) return unknown;
   if (has('recruiter', 'hiring manager', 'why hire', 'good candidate', 'stand out', 'makes her qualified', 'why should', 'what makes ridha', 'worth hiring')) {
     return 'As a recruiter, the key thing to know about Ridha is that she has hands-on experience building and testing AI-powered systems, not just coursework. At Maximus, she contributed to a multi-agent AWS platform, investigated three critical software defects, and helped integrate real-time dashboard controls. Her current teaching assistant role also shows that she can communicate complex technical concepts clearly.';
@@ -79,10 +83,10 @@ export function profileAnswer(question, profile, history = []) {
     return has('coursework', 'courses', 'classes', 'subjects') ? join(base, 'Her relevant coursework includes ' + list(edu.coursework) + '.') : base;
   }
   if (has('certification', 'certifications', 'certified', 'certificate', 'certificates', 'credential', 'credentials')) {
-    return 'Ridha’s certifications include the Microsoft Azure Database Administrator Associate (2023), HackerRank Software Engineer Intern (2025), and three Google credentials in troubleshooting, Python, and cloud configuration management (2025).';
+    return 'Ridha’s listed certifications include ' + list(skills.certifications || []) + '.';
   }
   if (has('honors', 'awards', 'deans list', 'scholarship', 'scholar', 'cci scholar') && !has('syncdata', 'internship')) {
-    return 'Ridha was selected as a Commonwealth Cyber Initiative (CCI) Scholar in 2025 and earned Dean’s List recognition in Spring 2022, Spring 2024, Spring 2025, Summer 2025, and Summer 2026.';
+    return 'Ridha’s honors include ' + list(skills.honors_programs || []) + '.';
   }
   if (has('target', 'targeting', 'seeking', 'looking for', 'career goals', 'job opportunities', 'interested in', 'roles is')) {
     return 'Ridha is interested in new-graduate software engineering, systems engineering, forward deployed engineering, and AI engineering opportunities.';
@@ -114,10 +118,10 @@ export function profileAnswer(question, profile, history = []) {
   }
   if (has('skills', 'skill', 'technical', 'stack', 'languages', 'technologies', 'tools', 'programming')) {
     if (has('security', 'networking', 'cybersecurity')) return 'Ridha has knowledge of TCP/IP, UDP, routing protocols, Wireshark, OpenSSL, and Kali Linux. Her SyncData.ai internship also involved compliance automation aligned with NIST, ISO 27001, and SOC 2.';
-    if (has('testing', 'qa', 'debugging')) return 'Ridha has experience with end-to-end and regression testing, test case development, quality assurance, and root cause analysis. At Maximus, she identified and helped validate fixes for three critical software defects.';
-    if (has('cloud', 'aws', 'systems')) return 'Ridha has hands-on AWS experience with Amazon Connect, Amazon Bedrock, Amazon Q in Connect, Lambda, and EC2. She has also worked with REST APIs, WebSockets, and serverless architecture.';
-    if (has('ai', 'ml', 'machine learning', 'generative ai')) return 'Ridha’s AI experience includes LLMs, prompt engineering, RAG, embeddings, intent classification, multi-agent orchestration, and hallucination detection. She applied these skills at Maximus and in her Ridha-GPT and Safefier projects.';
-    if (has('languages', 'coding', 'programming')) return 'Ridha’s programming skills include Python, Java, SQL, TypeScript, JavaScript, C, HTML, and CSS. She also works with React and Node.js.';
+    if (has('testing', 'qa', 'debugging')) return 'Ridha has experience with end-to-end and regression testing, test case development, quality assurance, root cause analysis, and technical troubleshooting. At Maximus, she identified and helped validate fixes for three critical software defects.';
+    if (has('cloud', 'aws', 'systems')) return 'Ridha has hands-on AWS experience with Amazon Connect, Amazon Bedrock, Amazon Q in Connect, Lambda, and EC2. She has also worked with REST APIs, WebSockets, cloud infrastructure, systems integration, and serverless architecture.';
+    if (has('ai', 'ml', 'machine learning', 'generative ai')) return 'Ridha’s AI experience includes LLMs, prompt engineering, RAG, embeddings, intent classification, multi-agent orchestration, LLM evaluation, and hallucination detection. She applied these skills at Maximus and in her Ridha-GPT and Safefier projects.';
+    if (has('languages', 'coding', 'programming')) return 'Ridha’s programming skills include Python, Java, SQL, TypeScript, JavaScript, C, HTML, and CSS. She also works with React, Node.js, and object-oriented programming (OOP).';
     return 'Ridha’s strongest technical areas are software engineering, AWS cloud systems, generative AI, and software testing. She works with Python, Java, JavaScript/TypeScript, SQL, React, and Node.js, and has practical experience with Amazon Connect, Bedrock, Lambda, REST APIs, and WebSockets.';
   }
   if (has('experience', 'most recent experience', 'work history', 'intern', 'internship', 'internships', 'employment', 'worked', 'work experience', 'professional experience', 'work at', 'roles', 'companies', 'jobs') && !has('with', 'using', 'in aws', 'in ai', 'in python', 'in java', 'in testing', 'in cybersecurity')) {

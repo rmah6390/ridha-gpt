@@ -112,6 +112,7 @@ export default function App() {
           <a href={profile.links.github} target="_blank" rel="noopener noreferrer">GitHub <span>↗</span></a>
           <a href={profile.links.linkedin_full} target="_blank" rel="noopener noreferrer">LinkedIn <span>↗</span></a>
           <a href={'mailto:' + profile.contact.email}>Email Ridha <span>↗</span></a>
+          <a href={profile.links.resume} target="_blank" rel="noopener noreferrer">Résumé PDF <span>↗</span></a>
         </div>
       </aside>
 
@@ -163,7 +164,7 @@ export default function App() {
             <input ref={field} id="question" placeholder="Ask anything about Ridha…" value={input} onChange={e => setInput(e.target.value)} maxLength={600} autoComplete="off" />
             <button type="submit" className="send" disabled={loading || !input.trim()} aria-label="Send question"><span>Send</span><span aria-hidden="true">↑</span></button>
           </form>
-          {embedded ? <div className="embedded-footer"><button type="button" className="embedded-reset" onClick={reset}><span aria-hidden="true">＋</span> New conversation</button><span>Confirm important details with Ridha.</span></div> : <p className="footnote">Confirm important details directly with Ridha. <span className="mobile-github"><a href={profile.links.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a></span></p>}
+          {embedded ? <div className="embedded-footer"><button type="button" className="embedded-reset" onClick={reset}><span aria-hidden="true">＋</span> New conversation</button><span>Confirm important details with Ridha.</span></div> : <p className="footnote">Confirm important details directly with Ridha. <span className="mobile-github"><a href={profile.links.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a> · <a href={profile.links.resume} target="_blank" rel="noopener noreferrer">Résumé ↗</a></span></p>}
         </footer>
       </main>
     </div>
