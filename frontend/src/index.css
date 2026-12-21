@@ -200,3 +200,73 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .is-embedded .prompt-text > span { font-size: 9px; }
   .embedded-footer > span { text-align: right; max-width: 150px; }
 }
+
+/* Standalone-only palette; the ?embed=1 portfolio mode keeps the original
+   monochrome theme, including its chat bubbles and focus states. */
+.app-shell:not(.is-embedded) {
+  color: #ebe9f0;
+  background: #18181c;
+  --ink: #ebe9f0;
+  --muted: #a8a5b1;
+  --accent: #b9a9e6;
+  --line: #303037;
+  --paper: #18181c;
+  --card: #202025;
+  --brand: #b9a9e6;
+  --sidebar-bg: #101013;
+  --brand-soft: #c7b9ea;
+}
+:where(.app-shell:not(.is-embedded)) button:focus-visible, :where(.app-shell:not(.is-embedded)) a:focus-visible, :where(.app-shell:not(.is-embedded)) input:focus-visible { outline: 2px solid #c6b6f0; }
+:where(.app-shell:not(.is-embedded)) .sidebar { color: #e9e7ee; border-right: 1px solid #2b2b32; }
+:where(.app-shell:not(.is-embedded)) .brand small { color: #a4a1ae; }
+:where(.app-shell:not(.is-embedded)) .brand-mark { background: #c7b9ea; color: #1e1928; border: 1px solid #c1b2e4; }
+:where(.app-shell:not(.is-embedded)) .new-chat { border: 1px solid #4b435e; background: #272431; color: #e9e0fd; }
+:where(.app-shell:not(.is-embedded)) .new-chat:hover { background: #332d41; }
+:where(.app-shell:not(.is-embedded)) .section-label { color: #9793a1; }
+:where(.app-shell:not(.is-embedded)) .nav-item { color: #d3d0db; }
+:where(.app-shell:not(.is-embedded)) .nav-item:hover:not(:disabled) { background: #272431; }
+:where(.app-shell:not(.is-embedded)) .nav-mark { color: #c0b1ea; }
+:where(.app-shell:not(.is-embedded)) .nav-arrow { color: #8c8996; }
+:where(.app-shell:not(.is-embedded)) .sidebar-bottom { border-top: 1px solid #303037; }
+:where(.app-shell:not(.is-embedded)) .avatar { background: #302a3d; color: #d9cbea; border: 1px solid #4f475f; }
+:where(.app-shell:not(.is-embedded)) .profile strong { color: #eeebf2; }
+:where(.app-shell:not(.is-embedded)) .profile small { color: #a7a3b2; }
+:where(.app-shell:not(.is-embedded)) .sidebar-bottom>a { color: #bfbcc8; }
+:where(.app-shell:not(.is-embedded)) .desktop-title { color: #c8c5d2; }
+:where(.app-shell:not(.is-embedded)) .top-link { color: #c5c1cf; }
+:where(.app-shell:not(.is-embedded)) .contact-btn { color: #1b1724; }
+:where(.app-shell:not(.is-embedded)) .contact-btn:hover { background: #d1c3ef; }
+:where(.app-shell:not(.is-embedded)) .conversation { scrollbar-color: #48454f transparent; }
+:where(.app-shell:not(.is-embedded)) .welcome-mark { color: #20192c; border: 1px solid #b9a9e6; }
+:where(.app-shell:not(.is-embedded)) .welcome-mark span { color: #20192c; }
+:where(.app-shell:not(.is-embedded)) .welcome h1 span { color: #b9a9e6; }
+:where(.app-shell:not(.is-embedded)) .welcome>p { color: #a9a5b2; }
+:where(.app-shell:not(.is-embedded)) .welcome .education-line { color: #96939f; }
+:where(.app-shell:not(.is-embedded)) .education-line span { color: #b9a9e6; }
+:where(.app-shell:not(.is-embedded)) .prompt-card { border: 1px solid #35343e; color: #ebe9f0; }
+:where(.app-shell:not(.is-embedded)) .prompt-card:hover:not(:disabled) { background: #292632; border-color: #8b7caf; }
+:where(.app-shell:not(.is-embedded)) .prompt-mark { background: #302b3a; color: #c2b0ed; }
+:where(.app-shell:not(.is-embedded)) .prompt-card:nth-child(3) .prompt-mark { background: #302b3a; color: #c2b0ed; }
+:where(.app-shell:not(.is-embedded)) .prompt-text>span { color: #a4a1ac; }
+:where(.app-shell:not(.is-embedded)) .prompt-arrow { color: #9a94a8; }
+:where(.app-shell:not(.is-embedded)) .message-avatar { color: #21182e; border: 1px solid #b9a9e6; }
+:where(.app-shell:not(.is-embedded)) .message-name { color: #d2cfda; }
+:where(.app-shell:not(.is-embedded)) .user .message-name { color: #a7a2b0; }
+:where(.app-shell:not(.is-embedded)) .mode-label { color: #9b97a7; }
+:where(.app-shell:not(.is-embedded)) .rate-notice { color: #b7b2c1; }
+:where(.app-shell:not(.is-embedded)) .message-content { color: #e2dfe8; }
+:where(.app-shell:not(.is-embedded)) .user .message-content { background: #2d2939; border: 1px solid #40384e; }
+:where(.app-shell:not(.is-embedded)) .message-content a { color: #c3b0f2; }
+:where(.app-shell:not(.is-embedded)) .copy-button { color: #a6a1af; }
+:where(.app-shell:not(.is-embedded)) .composer { background: #202025; border: 1px solid #393740; }
+:where(.app-shell:not(.is-embedded)) .composer:focus-within { border-color: #9e8fc3; }
+:where(.app-shell:not(.is-embedded)) .composer input::placeholder { color: #93909e; }
+:where(.app-shell:not(.is-embedded)) .send { color: #1c1724; }
+:where(.app-shell:not(.is-embedded)) .send:hover:not(:disabled) { background: #d0c1f2; }
+:where(.app-shell:not(.is-embedded)) .footnote { color: #9995a3; }
+@media(max-width:650px) {
+  :where(.app-shell:not(.is-embedded)) .mobile-brand { color: #e9e7ee; }
+  :where(.app-shell:not(.is-embedded)) .mobile-brand .brand-mark { color: #1e1729; }
+  :where(.app-shell:not(.is-embedded)) .mobile-reset { border: 1px solid #423b4f; color: #d7cbee; }
+  :where(.app-shell:not(.is-embedded)) .mobile-github a { color: #c2b0ed; }
+}
