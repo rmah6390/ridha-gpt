@@ -1,60 +1,37 @@
 # Ridha-GPT
 
-A small website that answers questions about Ridha Mahmood. It looks and feels like a chat app. It answers all questions about Ridha (skills, projects, experience, contact) and general questions.
+A conversational portfolio for recruiters and hiring managers to explore Ridha Mahmood's experience, skills, projects, and contact information.
 
-Live demo: [https://ridha-gpts.netlify.app/)]
+Live demo: [ridha-gpts.netlify.app](https://ridha-gpts.netlify.app/)
 
-## Why I built this
+## Features
 
-I wanted a quick way for recruiters and hiring managers to learn about me without digging through documents. This site gives short professional asnswers about me. No buzzwords. No long paragraphs.
+- Responsive React chat interface, suggested recruiter questions, and direct professional links.
+- OpenAI-powered answers with retrieval from the public profile.
+- Automatic résumé-based fallback when API credits run out, a key is missing, or the AI/network is unavailable. Fallback answers are labeled and never use a paid AI service.
+- A temporary cooldown after upstream errors avoids repeated unsuccessful requests.
+- Server-side API credentials; public-facing errors never include upstream billing details.
 
-## What it does
+## Architecture
 
-* Chat UI with a lightweight, clean purple theme
-* Answers about Ridha
-* Gives short answers by default 
-* Never mentions where info came from
-* Can also answer general questions (not only about Ridha)
-* Includes a contact answer: email and LinkedIn
+- Frontend: React, Vite, Tailwind CSS.
+- Backend: Netlify Functions, OpenAI embeddings and chat completions when available.
+- Profile: `frontend/src/data/resume.json` is the shared source of profile information. Keep it current.
+- Fallback: `frontend/src/lib/profileAnswers.mjs` provides deterministic profile answers on both server and client.
 
-## How it works
+## Development
 
-* **Frontend:** React + Vite + Tailwind (in frontend/)
-* **API:** Netlify Functions (in netlify/functions/)
-* **Profile data:** frontend/src/data/resume.json
-* **RAG:** The functions embed small chunks of the profile JSON and pull the most relevant lines for a question. The model then writes a short answer in third person.
-
-
-## Project structure
-
-```
-.
-├── netlify/
-│   └── functions/
-│       ├── _shared/
-│       │   └── rag.mjs        # prompt + retrieval logic (she/her, short answers)
-│       ├── ask.mjs            # main chat endpoint
-│       ├── ask-stream.mjs     # optional SSE endpoint
-│       └── suggest.js         # starter question chips
-└── frontend/
-    ├── index.html
-    └── src/
-        ├── App.jsx            # chat UI
-        ├── main.jsx
-        └── data/
-            └── resume.json    # profile data (edit me)
+```sh
+npm install
+npm install --prefix frontend
+npm run dev --prefix frontend
+npm run build --prefix frontend
+node --test tests/assistant.test.mjs
 ```
 
-
+Frontend development without Netlify uses the local fallback if the API is unreachable. For AI answers on Netlify, configure `OPENAI_API_KEY` in the site's server-side environment variables and maintain API billing credits. Never include the key in client-side code. Without credits, résumé-based questions remain available but unrestricted general AI answers are not.
 
 ## Contact
 
-If you want to connect:                                                                                                                            
-**Email:** [rmah6390@gmail.com](mailto:rmah6390@gmail.com)                                                                                
-**LinkedIn:** [https://www.linkedin.com/in/ridha-mahmood](https://www.linkedin.com/in/ridha-mahmood)
-
----
-
-## License
-
-MIT. Use any parts you find helpful.
+- Email: [rmah6390@gmail.com](mailto:rmah6390@gmail.com)
+- LinkedIn: [Ridha Mahmood](https://www.linkedin.com/in/ridha-mahmood)

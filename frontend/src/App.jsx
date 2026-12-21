@@ -1,148 +1,157 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from 'react';
+import profile from './data/resume.json';
+import { profileAnswer } from './lib/profileAnswers.mjs';
 
-const SUGGESTIONS = [
-  "Give me a brief summary of Ridha.",
-  "What are Ridha’s strongest technical skills?",
-  "What projects has Ridha deployed recently?",
+const prompts = [
+  { title: 'Professional background', detail: 'Experience & career journey', mark: '↗', question: 'Give me a brief summary of Ridha.' },
+  { title: 'Technical skills', detail: 'Languages, frameworks & tools', mark: '</>', question: 'What are Ridha’s strongest technical skills?' },
+  { title: 'Featured projects', detail: 'Explore what Ridha has built', mark: '▤', question: 'What projects has Ridha built?' },
+  { title: 'Work experience', detail: 'Internships & professional impact', mark: '◫', question: 'Tell me about Ridha’s work experience.' }
 ];
 
-/* Turn URLs in text into clean clickable links:
-   - pre-pass to split any glued '...apphttps://' / '...comhttps://'
-   - trims trailing . ) ] , characters that often ride after links
-*/
-function linkify(input) {
-  // NEW: ensure a space before any new https:// if it's glued to the prior token
-  const text = String(input).replace(/([A-Za-z0-9._-])(https?:\/\/)/g, "$1 $2");
-
-  const urlRegex = /((https?:\/\/|www\.)[^\s)]+)|(\b[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\/[^\s)]*)/g;
-  const parts = text.split(urlRegex);
-  return parts.map((part, i) => {
-    if (!part) return null;
-    const looksLikeUrl =
-      /^(https?:\/\/|www\.)/i.test(part) || /\.[a-z]{2,}\//i.test(part);
-    if (!looksLikeUrl) return <span key={i}>{part}</span>;
-    // remove trailing punctuation such as ).,]
-    let cleanText = part.replace(/[)\].,]+$/g, "");
-    const href = cleanText.startsWith("http") ? cleanText : `https://${cleanText}`;
-    return (
-      <a
-        key={i}
-        href={href}
-        target="_blank"
-        rel="noreferrer"
-        className="underline decoration-violet-600 underline-offset-4 hover:text-violet-300"
-      >
-        {cleanText}
-      </a>
-    );
+function AnswerText({ content }) {
+  return String(content).split(/(https?:\/\/[^\s<>]+|[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,})/g).map((part, i) => {
+    if (/^https?:\/\//i.test(part)) {
+      const clean = part.replace(/[.,)\];!?]+$/, '');
+      return <span key={i}><a href={clean} target="_blank" rel="noopener noreferrer">{clean}</a>{part.slice(clean.length)}</span>;
+    }
+    if (/^[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}$/.test(part)) return <a key={i} href={'mailto:' + part}>{part}</a>;
+    return <span key={i}>{part}</span>;
   });
 }
 
-function Bubble({ role, children }) {
-  const isUser = role === "user";
-  return (
-    <div className={`flex ${isUser ? "justify-end" : "justify-start"} mb-3`}>
-      <div
-        className={[
-          "max-w-[85%] rounded-2xl px-4 py-3 text-[0.95rem] leading-6 shadow-lg",
-          isUser ? "bg-violet-600 text-white" : "bg-[#101218] border border-white/10"
-        ].join(" ")}
-      >
-        {children}
-      </div>
-    </div>
-  );
-}
-
 export default function App() {
-  const [messages, setMessages] = useState([
-    { role: "assistant", content: "Hi! Ask me anything about Ridha’s experience, skills, and projects." }
-  ]);
-  const [input, setInput] = useState("");
+  const [messages, setMessages] = useState([]);
+  const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const listRef = useRef(null);
+  const [copied, setCopied] = useState(null);
+  const active = useRef(null);
+  const bottom = useRef(null);
+  const field = useRef(null);
+  const copyTimer = useRef(null);
 
-  useEffect(() => {
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
-  }, [messages]);
+  useEffect(() => { if (messages.length || loading) bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [messages, loading]);
+  useEffect(() => () => { active.current?.abort(); clearTimeout(copyTimer.current); }, []);
 
-  const ask = async (q) => {
-    const question = q ?? input.trim();
-    if (!question) return;
-    setInput("");
-    setMessages((m) => [...m, { role: "user", content: question }]);
+  async function ask(value) {
+    const question = (value ?? input).trim();
+    if (!question || question.length > 600 || active.current) return;
+    const controller = new AbortController();
+    active.current = controller;
+    setInput('');
+    setMessages(prev => [...prev, { role: 'user', content: question }]);
     setLoading(true);
+    const timeout = setTimeout(() => controller.abort('timeout'), 12000);
+    let reply;
     try {
-      const res = await fetch("/api/ask", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question })
+      const result = await fetch('/api/ask', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question }), signal: controller.signal
       });
-      const data = await res.json();
-      const answer = data.answer || data.error || "Sorry, I couldn’t answer that.";
-      setMessages((m) => [...m, { role: "assistant", content: answer }]);
+      if (!result.ok) throw new Error('Unavailable');
+      const data = await result.json();
+      if (typeof data.answer !== 'string' || !data.answer.trim()) throw new Error('Empty response');
+      reply = { content: data.answer, mode: data.mode === 'profile' ? 'profile' : 'ai' };
     } catch {
-      setMessages((m) => [...m, { role: "assistant", content: "Sorry, something went wrong." }]);
+      // The public profile is also bundled locally, so static hosting/network failures
+      // never leave a recruiter staring at infrastructure errors.
+      reply = { content: profileAnswer(question, profile), mode: 'profile' };
     } finally {
-      setLoading(false);
+      clearTimeout(timeout);
+      if (active.current === controller) {
+        active.current = null;
+        setMessages(prev => [...prev, { role: 'assistant', ...reply }]);
+        setLoading(false);
+        field.current?.focus({ preventScroll: true });
+      }
     }
-  };
+  }
+
+  function reset() {
+    const pending = active.current;
+    active.current = null;
+    pending?.abort();
+    clearTimeout(copyTimer.current);
+    setMessages([]); setInput(''); setLoading(false); setCopied(null);
+    field.current?.focus();
+  }
+
+  async function copy(text, i) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(i);
+      clearTimeout(copyTimer.current);
+      copyTimer.current = setTimeout(() => setCopied(null), 1800);
+    } catch { setCopied(null); }
+  }
 
   return (
-    <div className="min-h-screen">
-      {/* Header */}
-      <header className="sticky top-0 z-10 backdrop-blur bg-black/30 border-b border-white/10">
-        <div className="mx-auto max-w-3xl px-4 py-5 text-center">
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            <span className="px-3 py-1 rounded-lg bg-gradient-to-r from-[#5b21b6] to-[#6d28d9]">Ridha-GPT</span>
-          </h1>
-          <p className="mt-2 text-sm text-white/70">Ask about Ridha’s experiences and projects.</p>
+    <div className="app-shell">
+      <aside className="sidebar">
+        <a className="brand" href="/" aria-label="Ridha GPT home">
+          <span className="brand-mark">✦</span><span>Ridha<span className="brand-accent">GPT</span><small>PERSONAL ASSISTANT</small></span>
+        </a>
+        <button className="new-chat" onClick={reset}><span aria-hidden="true">＋</span> New conversation</button>
+        <div className="sidebar-section">
+          <p className="section-label">Explore</p>
+          {prompts.map(p => <button className="nav-item" key={p.title} onClick={() => ask(p.question)} disabled={loading}><span className="nav-mark" aria-hidden="true">{p.mark}</span>{p.title}<span className="nav-arrow" aria-hidden="true">↗</span></button>)}
         </div>
-      </header>
+        <div className="sidebar-bottom">
+          <div className="profile"><span className="avatar">RM</span><div><strong>Ridha Mahmood</strong><small>Computer Science · Software Engineering</small></div></div>
+          <a href={profile.links.github} target="_blank" rel="noopener noreferrer">GitHub <span>↗</span></a>
+          <a href={profile.links.linkedin_full} target="_blank" rel="noopener noreferrer">LinkedIn <span>↗</span></a>
+          <a href={'mailto:' + profile.contact.email}>Email Ridha <span>↗</span></a>
+        </div>
+      </aside>
 
-      {/* Content */}
-      <main className="mx-auto max-w-3xl px-4">
-        {/* Suggestions (centered) */}
-        <div className="w-full py-4">
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            {SUGGESTIONS.map((s) => (
-              <button
-                key={s}
-                onClick={() => ask(s)}
-                className="rounded-full border border-white/10 bg-[#101218] px-3 py-1.5 text-xs text-white/90 hover:border-violet-500 hover:text-violet-200 transition"
-              >
-                {s}
-              </button>
-            ))}
+      <main className="workspace">
+        <header className="topbar">
+          <div className="mobile-brand"><span className="brand-mark">✦</span> RidhaGPT</div>
+          <span className="desktop-title">RidhaGPT <span>/</span> Portfolio assistant</span>
+          <div className="top-actions">
+            <button className="mobile-reset" onClick={reset} aria-label="New conversation">＋</button>
+            <a className="top-link" href={profile.links.linkedin_full} target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
+            <a className="contact-btn" href={'mailto:' + profile.contact.email}>Get in touch <span aria-hidden="true">↗</span></a>
           </div>
+        </header>
+
+        <div className={'conversation ' + (!messages.length ? 'is-empty' : '')}>
+          {!messages.length ? (
+            <section className="welcome">
+              <div className="welcome-mark" aria-hidden="true">✦</div>
+              <h1>Get to know <span>Ridha.</span></h1>
+              <p>Ask about Ridha Mahmood’s software engineering experience, technical skills, and the projects she’s built.</p>
+              <div className="quick-label">Start a conversation</div>
+              <div className="prompt-grid">
+                {prompts.map(p => <button key={p.title} className="prompt-card" onClick={() => ask(p.question)} disabled={loading}>
+                  <span className="prompt-mark" aria-hidden="true">{p.mark}</span><span className="prompt-text"><strong>{p.title}</strong><span>{p.detail}</span></span><span className="prompt-arrow" aria-hidden="true">↗</span>
+                </button>)}
+              </div>
+            </section>
+          ) : (
+            <section className="messages" role="log" aria-label="Conversation" aria-live="polite">
+              {messages.map((m, i) => <article className={'message ' + m.role} key={i}>
+                {m.role === 'assistant' && <span className="message-avatar" aria-hidden="true">✦</span>}
+                <div className="message-inner">
+                  <div className="message-name">{m.role === 'user' ? 'You' : 'RidhaGPT'}{m.mode === 'profile' && <span className="mode-label">Résumé-based answer</span>}</div>
+                  <div className="message-content"><AnswerText content={m.content}/></div>
+                  {m.role === 'assistant' && <button className="copy-button" onClick={() => copy(m.content, i)} aria-label="Copy answer">{copied === i ? '✓ Copied' : '▢ Copy'}</button>}
+                </div>
+              </article>)}
+              {loading && <article className="message assistant"><span className="message-avatar" aria-hidden="true">✦</span><div><div className="message-name">RidhaGPT</div><div className="thinking" role="status"><i/><i/><i/><span>Preparing an answer…</span></div></div></article>}
+            </section>
+          )}
+          <div ref={bottom}/>
         </div>
 
-        {/* Chat */}
-        <div ref={listRef} className="rounded-xl bg-[#0f1117]/60 border border-white/10 p-4 h-[58vh] overflow-y-auto shadow-xl">
-          {messages.map((m, i) => (
-            <Bubble key={i} role={m.role}>
-              <div className="whitespace-pre-wrap break-words">{linkify(m.content)}</div>
-            </Bubble>
-          ))}
-          {loading && <Bubble role="assistant">Thinking…</Bubble>}
-        </div>
-
-        {/* Input */}
-        <form onSubmit={(e) => { e.preventDefault(); ask(); }} className="sticky bottom-4 mt-4">
-          <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#101218] px-3 py-2">
-            <input
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Type your question…"
-              className="w-full bg-transparent text-sm outline-none placeholder:text-white/40"
-            />
-            <button type="submit" disabled={loading} className="rounded-lg bg-[#6d28d9] px-4 py-2 text-sm font-semibold hover:opacity-90 disabled:opacity-60">
-              Send
-            </button>
-          </div>
-        </form>
-
-        <footer className="py-6 text-center text-xs text-white/50">© {new Date().getFullYear()} Ridha Mahmood</footer>
+        <footer className="composer-area">
+          <form className="composer" onSubmit={e => { e.preventDefault(); ask(); }}>
+            <label htmlFor="question" className="sr-only">Ask a question about Ridha</label>
+            <input ref={field} id="question" placeholder="Ask anything about Ridha…" value={input} onChange={e => setInput(e.target.value)} maxLength={600} autoComplete="off" />
+            <button type="submit" className="send" disabled={loading || !input.trim()} aria-label="Send question"><span>Send</span><span aria-hidden="true">↑</span></button>
+          </form>
+          <p className="footnote">AI-assisted answers · Confirm important details directly with Ridha. <span className="mobile-github"><a href={profile.links.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a></span></p>
+        </footer>
       </main>
     </div>
   );

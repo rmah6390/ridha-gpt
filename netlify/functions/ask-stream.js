@@ -1,52 +1,15 @@
-// netlify/functions/ask-stream.mjs
-import { SYSTEM_PROMPT, openai, buildContext } from "./_shared/rag.mjs";
+import { answerQuestion, parseQuestion } from "./_shared/answer.mjs";
 
-function sse(dataObj) {
-  return `data: ${JSON.stringify(dataObj)}\n\n`;
-}
+const sse = (statusCode, body) => ({
+  statusCode,
+  headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-store" },
+  body: "data: " + JSON.stringify(body) + "\n\n"
+});
 
 export const handler = async (event) => {
-  try {
-    const qs = event.queryStringParameters || {};
-    const payload = event.httpMethod === "POST" ? JSON.parse(event.body || "{}") : {};
-    const question = String(payload.question || payload.q || qs.q || "").trim();
-
-    if (!question) {
-      return {
-        statusCode: 400,
-        headers: { "Content-Type": "text/event-stream" },
-        body: sse({ error: "Missing 'question'." })
-      };
-    }
-
-    const { context } = await buildContext(question);
-
-    const r = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
-      temperature: 0.25,
-      messages: [
-        { role: "system", content: SYSTEM_PROMPT },
-        { role: "user", content: `Profile Context:\n${context || "(none)"}\n\nUser Question:\n${question}` }
-      ]
-    });
-
-    const answer = r.choices?.[0]?.message?.content?.trim() || "I’m not able to answer right now.";
-    return {
-      statusCode: 200,
-      headers: {
-        "Content-Type": "text/event-stream",
-        "Cache-Control": "no-store",
-        "Connection": "keep-alive",
-        "Access-Control-Allow-Origin": "*"
-      },
-      body: sse({ answer })
-    };
-  } catch (err) {
-    console.error("ask-stream error:", err);
-    return {
-      statusCode: 500,
-      headers: { "Content-Type": "text/event-stream" },
-      body: sse({ error: process.env.OPENAI_API_KEY ? "Internal error" : "Missing OPENAI_API_KEY" })
-    };
-  }
+  if (!["GET", "POST"].includes(event.httpMethod)) return sse(405, { error: "Method not allowed." });
+  const question = parseQuestion(event);
+  if (!question) return sse(400, { error: "Enter a question between 1 and 600 characters." });
+  try { return sse(200, await answerQuestion(question)); }
+  catch { return sse(503, { error: "The assistant is temporarily unavailable." }); }
 };

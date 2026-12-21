@@ -1,0 +1,60 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import { profileAnswer } from '../frontend/src/lib/profileAnswers.mjs';
+import { handler } from '../netlify/functions/ask.mjs';
+import { handler as stream } from '../netlify/functions/ask-stream.js';
+import { getOpenAI } from '../netlify/functions/_shared/rag.mjs';
+
+const profile = JSON.parse(await fs.readFile(new URL('../frontend/src/data/resume.json', import.meta.url)));
+const ask = question => handler({ httpMethod: 'POST', body: JSON.stringify({ question }) });
+
+test('profile answers supported recruiter questions without fabricating facts', () => {
+  for (const [q, expected] of [
+    ['Give me a brief summary of Ridha.', /Computer Science/],
+    ['What are Ridha’s strongest technical skills?', /Python/],
+    ['What projects has Ridha deployed recently?', /https:\/\/ridha-gpts.netlify.app/],
+    ['Tell me about Ridha’s work experience.', /SyncData.ai/],
+    ['How do I contact Ridha?', /linkedin.com\/in\/ridha-mahmood/],
+    ['What is her clearance?', /can’t confirm/],
+    ['What is her favorite color?', /can’t confirm/],
+    ['What is the Discord bot?', /SQLite/],
+    ['Certifications.', /Azure Database Administrator/]
+  ]) assert.match(profileAnswer(q, profile), expected, q);
+});
+
+test('missing API key and invalid input', async () => {
+  delete process.env.OPENAI_API_KEY;
+  const response = await ask('What projects has Ridha built?');
+  assert.equal(response.statusCode, 200);
+  assert.equal(JSON.parse(response.body).mode, 'profile');
+  assert.equal((await ask('')).statusCode, 400);
+  assert.equal((await ask('x'.repeat(601))).statusCode, 400);
+  assert.equal((await handler({ httpMethod: 'POST', body: '{' })).statusCode, 400);
+  assert.equal((await handler({ httpMethod: 'DELETE' })).statusCode, 405);
+  const streamed = await stream({ httpMethod: 'GET', queryStringParameters: { q: 'contact' } });
+  assert.equal(streamed.statusCode, 200);
+  assert.match(streamed.body, /rmah6390@gmail.com/);
+});
+
+test('AI works when available and quota error falls back without exposing billing details', async () => {
+  process.env.OPENAI_API_KEY = 'test-key-not-real';
+  const client = getOpenAI();
+  let embeddings = 0;
+  client.embeddings.create = async ({ input }) => {
+    embeddings++;
+    return { data: (Array.isArray(input) ? input : [input]).map(() => ({ embedding: [1, 0] })) };
+  };
+  client.chat.completions.create = async () => ({ choices: [{ message: { content: 'AI answer' } }] });
+  const successful = await ask('skills');
+  assert.deepEqual(JSON.parse(successful.body), { answer: 'AI answer', mode: 'ai' });
+  client.chat.completions.create = async () => { throw Object.assign(new Error('private billing details'), { status: 429, code: 'credit_balance_exhausted' }); };
+  const exhausted = await ask('skills');
+  assert.equal(exhausted.statusCode, 200);
+  assert.equal(JSON.parse(exhausted.body).mode, 'profile');
+  assert.match(JSON.parse(exhausted.body).answer, /Python/);
+  assert.doesNotMatch(exhausted.body, /private billing details/);
+  const before = embeddings;
+  await ask('projects');
+  assert.equal(embeddings, before, 'quota cooldown avoids more paid calls');
+});
