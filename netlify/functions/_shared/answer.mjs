@@ -11,8 +11,8 @@ export async function answerQuestion(question) {
     const { context } = await buildContext(question);
     const result = await getOpenAI().chat.completions.create({
       model: "gpt-4o-mini",
-      temperature: 0.2,
-      max_tokens: 500,
+      temperature: 0.25,
+      max_tokens: 350,
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user", content: "Profile Context:\n" + context + "\n\nUser Question:\n" + question }

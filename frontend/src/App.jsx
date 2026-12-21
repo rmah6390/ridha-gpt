@@ -3,10 +3,10 @@ import profile from './data/resume.json';
 import { profileAnswer } from './lib/profileAnswers.mjs';
 
 const prompts = [
-  { title: 'Professional background', detail: 'Experience & career journey', mark: '↗', question: 'Give me a brief summary of Ridha.' },
-  { title: 'Technical skills', detail: 'Languages, frameworks & tools', mark: '</>', question: 'What are Ridha’s strongest technical skills?' },
-  { title: 'Featured projects', detail: 'Explore what Ridha has built', mark: '▤', question: 'What projects has Ridha built?' },
-  { title: 'Work experience', detail: 'Internships & professional impact', mark: '◫', question: 'Tell me about Ridha’s work experience.' }
+  { title: 'Professional background', detail: 'A quick introduction', mark: '↗', question: 'Give me a brief summary of Ridha.' },
+  { title: 'Technical skills', detail: 'AWS, AI, software & systems', mark: '</>', question: 'What are Ridha’s strongest technical skills?' },
+  { title: 'Featured projects', detail: 'Ridha-GPT & Safefier', mark: '◇', question: 'What projects has Ridha built?' },
+  { title: 'Work experience', detail: 'Maximus, GMU & earlier roles', mark: '▥', question: 'Tell me about Ridha’s work experience.' }
 ];
 
 function AnswerText({ content }) {
@@ -89,7 +89,7 @@ export default function App() {
     <div className="app-shell">
       <aside className="sidebar">
         <a className="brand" href="/" aria-label="Ridha GPT home">
-          <span className="brand-mark">✦</span><span>Ridha<span className="brand-accent">GPT</span><small>PERSONAL ASSISTANT</small></span>
+          <span className="brand-mark">R.</span><span>Ridha-GPT<small>PERSONAL PORTFOLIO</small></span>
         </a>
         <button className="new-chat" onClick={reset}><span aria-hidden="true">＋</span> New conversation</button>
         <div className="sidebar-section">
@@ -97,7 +97,7 @@ export default function App() {
           {prompts.map(p => <button className="nav-item" key={p.title} onClick={() => ask(p.question)} disabled={loading}><span className="nav-mark" aria-hidden="true">{p.mark}</span>{p.title}<span className="nav-arrow" aria-hidden="true">↗</span></button>)}
         </div>
         <div className="sidebar-bottom">
-          <div className="profile"><span className="avatar">RM</span><div><strong>Ridha Mahmood</strong><small>Computer Science · Software Engineering</small></div></div>
+          <div className="profile"><span className="avatar">RM</span><div><strong>Ridha Mahmood</strong><small>Software & systems engineering</small></div></div>
           <a href={profile.links.github} target="_blank" rel="noopener noreferrer">GitHub <span>↗</span></a>
           <a href={profile.links.linkedin_full} target="_blank" rel="noopener noreferrer">LinkedIn <span>↗</span></a>
           <a href={'mailto:' + profile.contact.email}>Email Ridha <span>↗</span></a>
@@ -106,8 +106,8 @@ export default function App() {
 
       <main className="workspace">
         <header className="topbar">
-          <div className="mobile-brand"><span className="brand-mark">✦</span> RidhaGPT</div>
-          <span className="desktop-title">RidhaGPT <span>/</span> Portfolio assistant</span>
+          <div className="mobile-brand"><span className="brand-mark">R.</span> Ridha-GPT</div>
+          <span className="desktop-title">Portfolio assistant</span>
           <div className="top-actions">
             <button className="mobile-reset" onClick={reset} aria-label="New conversation">＋</button>
             <a className="top-link" href={profile.links.linkedin_full} target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
@@ -118,9 +118,10 @@ export default function App() {
         <div className={'conversation ' + (!messages.length ? 'is-empty' : '')}>
           {!messages.length ? (
             <section className="welcome">
-              <div className="welcome-mark" aria-hidden="true">✦</div>
+              <div className="welcome-mark" aria-hidden="true">R<span>.</span></div>
               <h1>Get to know <span>Ridha.</span></h1>
-              <p>Ask about Ridha Mahmood’s software engineering experience, technical skills, and the projects she’s built.</p>
+              <p>Explore Ridha’s experience in software engineering, cloud systems, and generative AI.</p>
+              <p className="education-line">George Mason University <span aria-hidden="true">·</span> Class of Spring 2027 (expected)</p>
               <div className="quick-label">Start a conversation</div>
               <div className="prompt-grid">
                 {prompts.map(p => <button key={p.title} className="prompt-card" onClick={() => ask(p.question)} disabled={loading}>
@@ -131,14 +132,14 @@ export default function App() {
           ) : (
             <section className="messages" role="log" aria-label="Conversation" aria-live="polite">
               {messages.map((m, i) => <article className={'message ' + m.role} key={i}>
-                {m.role === 'assistant' && <span className="message-avatar" aria-hidden="true">✦</span>}
+                {m.role === 'assistant' && <span className="message-avatar" aria-hidden="true">R.</span>}
                 <div className="message-inner">
-                  <div className="message-name">{m.role === 'user' ? 'You' : 'RidhaGPT'}{m.mode === 'profile' && <span className="mode-label">Résumé-based answer</span>}</div>
+                  <div className="message-name">{m.role === 'user' ? 'You' : 'Ridha-GPT'}{m.mode === 'profile' && <span className="mode-label">Profile answer</span>}</div>
                   <div className="message-content"><AnswerText content={m.content}/></div>
                   {m.role === 'assistant' && <button className="copy-button" onClick={() => copy(m.content, i)} aria-label="Copy answer">{copied === i ? '✓ Copied' : '▢ Copy'}</button>}
                 </div>
               </article>)}
-              {loading && <article className="message assistant"><span className="message-avatar" aria-hidden="true">✦</span><div><div className="message-name">RidhaGPT</div><div className="thinking" role="status"><i/><i/><i/><span>Preparing an answer…</span></div></div></article>}
+              {loading && <article className="message assistant"><span className="message-avatar" aria-hidden="true">R.</span><div><div className="message-name">Ridha-GPT</div><div className="thinking" role="status"><i/><i/><i/><span>Preparing an answer…</span></div></div></article>}
             </section>
           )}
           <div ref={bottom}/>
@@ -150,7 +151,7 @@ export default function App() {
             <input ref={field} id="question" placeholder="Ask anything about Ridha…" value={input} onChange={e => setInput(e.target.value)} maxLength={600} autoComplete="off" />
             <button type="submit" className="send" disabled={loading || !input.trim()} aria-label="Send question"><span>Send</span><span aria-hidden="true">↑</span></button>
           </form>
-          <p className="footnote">AI-assisted answers · Confirm important details directly with Ridha. <span className="mobile-github"><a href={profile.links.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a></span></p>
+          <p className="footnote">Confirm important details directly with Ridha. <span className="mobile-github"><a href={profile.links.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a></span></p>
         </footer>
       </main>
     </div>

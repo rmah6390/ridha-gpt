@@ -1,63 +1,110 @@
-// Deterministic answers from the public profile, without an API or invented facts.
+// Natural, short responses grounded exclusively in the public professional profile.
+// This deterministic fallback is used only when the OpenAI service is unavailable.
 const normalize = (s) => String(s ?? '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9+#]+/g, ' ').trim();
 const includes = (q, phrase) => (' ' + q + ' ').includes(' ' + normalize(phrase) + ' ');
-const lines = (...parts) => parts.flat().filter(Boolean).join('\n');
-const jobText = (job) => lines(
-  job.role + ' — ' + job.company + ' (' + [job.start, job.end].filter(Boolean).join(' – ') + ')',
-  (job.bullets || []).map(b => '• ' + b)
-);
-const projectText = (p) => p ? lines(p.name, p.desc, (p.details || []).map(x => '• ' + x),
-  p.repo && 'Repository: ' + p.repo, p.live && 'Live site: ' + p.live) : 'This project is not documented in the profile.';
+const join = (...parts) => parts.flat().filter(Boolean).join(' ');
+const stop = new Set('a an and are as at about been build built by can could did do does for from had has have he her hers him how i in is it its me most of on or ridha ridhas she that the their them they this to use used using was were what when where which who why will with would you your worked work experience role job tell describe explain know details more specific'.split(' '));
+const terms = s => [...new Set(normalize(s).split(/\s+/).filter(w => w && !stop.has(w)))];
+const score = (text, query) => terms(query).reduce((sum, word) => sum + (includes(normalize(text), word) ? (word.length > 4 ? 2 : 1) : 0), 0);
+const ranked = (facts, query) => facts.map(text => ({ text, score: score(text, query) })).filter(x => x.score > 0).sort((a,b) => b.score-a.score);
+const list = (xs) => xs.length < 2 ? xs.join('') : xs.length === 2 ? xs.join(' and ') : xs.slice(0,-1).join(', ') + ', and ' + xs.at(-1);
+const sentenceCount = (s) => (s.match(/[.!?](?=\s|$)/g) || []).length;
+const compact = (...parts) => {
+  const out = [];
+  let count = 0;
+  for (const part of parts.flat().filter(Boolean)) {
+    const n = Math.max(1, sentenceCount(part));
+    if (out.length && count + n > 4) break;
+    out.push(part); count += n;
+  }
+  return out.join(' ');
+};
+const projectLink = p => p.live ?? p.demo ?? p.repo;
+const projectReply = (p, question, wantsLinks) => {
+  if (!p) return 'I can’t confirm that project.';
+  const focused = ranked(p.details || [], question);
+  return compact(p.desc, focused[0]?.text || p.details?.[0]) + (wantsLinks && projectLink(p) ? '\n\n' + projectLink(p) : '');
+};
+const unknown = 'I can’t confirm that detail about Ridha. Feel free to ask about her work, technical skills, projects, or education.';
 
 export function profileAnswer(question, profile) {
   const q = normalize(question);
+  const has = (...phrases) => phrases.some(phrase => includes(q, phrase));
   const skills = profile.technical_skills || {};
   const jobs = profile.experience || [];
   const projects = profile.projects || [];
-  const contact = lines('Email: ' + profile.contact.email, 'LinkedIn: ' + profile.links.linkedin_full);
-  const has = (...terms) => terms.some(term => includes(q, term));
-  const unknown = 'I can’t confirm that from Ridha’s published profile. You can ask about her experience, projects, technical skills, education, or contact information.';
-  if (has('salary', 'citizenship', 'clearance', 'age', 'address', 'phone', 'gpa', 'visa', 'sponsorship', 'references')) return unknown;
-  if (has('contact', 'email', 'linkedin', 'reach out', 'get in touch')) return contact;
-  if (has('github') && !has('project', 'projects', 'bot')) return 'GitHub: ' + profile.links.github;
-  if (has('ridha-gpt', 'ridha gpt', 'personal assistant')) return projectText(projects[0]);
-  if (has('discord', 'discord bot')) return projectText(projects.find(p => /discord/i.test(p.name)));
-  if (has('accessibility', 'low vision')) return projectText(projects.find(p => /accessibility/i.test(p.name)));
-  for (const job of jobs) {
-    const aliases = [job.company, job.company.split(' (')[0], ...job.company.split(/\s+/).filter(w => w.length > 3)];
-    if (aliases.some(a => includes(q, a))) return jobText(job);
+  const current = jobs.find(j => j.end === 'Present');
+  const edu = profile.education?.[0];
+  const wantsLinks = has('link', 'links', 'live', 'deployed', 'demo', 'repository', 'repo', 'github', 'devpost', 'where can i see');
+  const wantsTime = has('when', 'dates', 'date', 'how long', 'duration', 'start', 'end');
+  const wantsPlace = has('where', 'location', 'remote', 'hybrid', 'onsite');
+  if (has('salary', 'compensation', 'age', 'address', 'phone', 'gpa', 'visa', 'sponsorship', 'references', 'married', 'religion', 'politics')) return unknown;
+  if (has('clearance', 'citizenship', 'citizen', 'work authorization', 'eligible for clearance', 'security clearance')) {
+    return 'Ridha’s profile lists U.S. citizenship and eligibility for a security clearance. It does not state that she currently holds an active clearance.';
   }
-  if (has('certification', 'certifications', 'certified', 'certificate', 'scholar', 'honors', 'awards')) {
-    return lines('Certifications and programs:', [...(skills.certifications || []), ...(skills.honors_programs || [])].map(s => '• ' + s));
+  if (has('contact', 'email', 'linkedin', 'reach out', 'get in touch', 'connect with')) {
+    return 'You can contact Ridha at ' + profile.contact.email + ' or connect with her on LinkedIn at ' + profile.links.linkedin_full + '.';
   }
-  if (has('education', 'degree', 'university', 'college', 'graduation', 'graduate', 'graduating', 'major', 'minor', 'gmu')) {
-    return profile.education.map(e => lines(e.degree, e.school, e.expected_graduation && 'Expected graduation listed in profile: ' + e.expected_graduation)).join('\n\n');
+  if (has('github') && !has('project', 'projects', 'repo', 'repository', 'copilot', 'used', 'use', 'did', 'how')) return 'You can explore Ridha’s public repositories on GitHub: ' + profile.links.github;
+  if (has('graduation', 'graduate', 'graduating', 'expected graduation', 'degree', 'major', 'minor', 'coursework', 'courses', 'school', 'university', 'college', 'education') && !has('teaching', 'assistant', 'ta', 'uta', 'cs 405', 'cs405', 'work', 'role', 'job', 'internship')) {
+    const base = 'Ridha is pursuing a Bachelor of Science in Computer Science at George Mason University and expects to graduate in Spring 2027.';
+    return has('coursework', 'courses', 'classes', 'subjects') ? join(base, 'Her relevant coursework includes ' + list(edu.coursework) + '.') : base;
   }
-  if (has('target', 'targeting', 'seeking', 'looking for', 'roles', 'career goals', 'job opportunities')) {
-    return lines('Ridha’s listed target roles:', profile.target_roles.map(r => '• ' + r));
+  if (has('certification', 'certifications', 'certified', 'certificate', 'certificates', 'credential', 'credentials')) {
+    return 'Ridha’s certifications include the Microsoft Azure Database Administrator Associate (2023), HackerRank Software Engineer Intern (2025), and three Google credentials in troubleshooting, Python, and cloud configuration management (2025).';
   }
-  if (has('project', 'projects', 'portfolio', 'deployed', 'built', 'repository', 'repositories', 'demo')) {
-    const selected = has('deployed', 'live') ? projects.filter(p => p.live) : projects;
-    return selected.map(projectText).join('\n\n');
+  if (has('honors', 'awards', 'deans list', 'scholarship', 'scholar', 'cci scholar') && !has('syncdata', 'internship')) {
+    return 'Ridha was selected as a Commonwealth Cyber Initiative (CCI) Scholar in 2025 and earned Dean’s List recognition in Spring 2022, Spring 2024, Spring 2025, Summer 2025, and Summer 2026.';
   }
-  if (has('experience', 'work history', 'internship', 'internships', 'employment', 'worked', 'impact', 'accomplishments', 'last role', 'current role', 'recent role', 'automation', 'leadership')) {
-    if (has('last role', 'recent role', 'current role')) return lines('Roles listed in Ridha’s profile:', jobs.map(jobText)).replace(/\n(?=[^•\n]+ — )/g, '\n\n');
-    return jobs.map(jobText).join('\n\n');
+  if (has('target', 'targeting', 'seeking', 'looking for', 'career goals', 'job opportunities', 'interested in', 'roles is')) {
+    return 'Ridha is interested in new-graduate software engineering, systems engineering, forward deployed engineering, and AI engineering opportunities.';
   }
-  if (has('skills', 'skill', 'technical', 'stack', 'languages', 'technologies', 'tools', 'programming', 'strengths')) {
-    return lines('Programming: ' + (skills.programming_languages || []).join(', '),
-      'Tools and platforms: ' + (skills.tools_platforms || []).join(', '),
-      'AI: ' + (skills.ai_ml || []).join(', '));
+  // Named roles and projects take precedence over generic categories.
+  const namedJob = jobs.find(j => (j.aliases || []).some(a => includes(q,a)));
+  const namedProject = projects.find(p => (p.aliases || []).some(a => includes(q,a)));
+  if (namedJob && !namedProject) {
+    if (wantsTime && !has('what did', 'how did', 'what has')) return namedJob.end === 'Present' ? 'Ridha has worked as an undergraduate teaching assistant at George Mason University since ' + namedJob.start + '.' : 'Ridha worked as ' + namedJob.role + ' at ' + namedJob.company + ' from ' + namedJob.start + ' to ' + namedJob.end + '.';
+    if (wantsPlace && !has('how', 'what')) return 'Her ' + namedJob.role.split('|')[0].trim() + ' role at ' + namedJob.company + ' is listed in ' + namedJob.location + '.';
+    // Ignore employer-only matches and return a concise overview unless a real detail is requested.
+    const topicWords = terms(q).filter(w => !(namedJob.aliases || []).some(a => includes(normalize(a),w)));
+    const relevant = ranked(namedJob.bullets || [], topicWords.join(' '));
+    if (relevant.length && relevant[0].score > 0) return compact('At ' + namedJob.company + ', ' + relevant[0].text.replace(/^She /, 'Ridha '), relevant[1]?.score >= 3 ? relevant[1].text : '');
+    return namedJob.overview;
   }
-  const allSkills = [...(skills.programming_languages || []), ...(skills.tools_platforms || []), ...(skills.ai_ml || [])];
-  const matches = allSkills.filter(s => includes(q, s) && normalize(s).length > 1);
-  if (matches.length) {
-    const relevant = [...jobs.flatMap(j => (j.bullets || []).filter(b => matches.some(s => includes(normalize(b), s))).map(b => j.company + ': ' + b)),
-      ...projects.filter(p => matches.some(s => includes(normalize(JSON.stringify(p)), s))).map(p => p.name + ' — ' + (p.desc || p.details?.[0] || ''))];
-    return lines('Ridha lists ' + matches.join(', ') + ' among her skills.', relevant.slice(0, 4));
+  if (namedProject) return projectReply(namedProject, q, wantsLinks || has('project', 'built', 'what is', 'how does'));
+  if (has('project', 'projects', 'portfolio', 'deployed', 'repositories', 'side projects', 'demo', 'hackathon') || (has('built') && !has('with', 'using', 'at'))) {
+    if (has('deployed', 'live') && !has('projects')) return 'Ridha-GPT is deployed on Netlify and uses React, Netlify Functions, and OpenAI to answer questions about Ridha. You can visit it at ' + projects[0].live + '.';
+    return compact(projects.map((p,i) => i === 0 ? p.desc : p.desc.replace(/^Ridha built /, 'She also built '))) + '\n\n' + projects.map(p => p.name.split('|')[0].trim() + ': ' + projectLink(p)).join('\n');
   }
-  if (has('summary', 'summarize', 'introduce', 'overview', 'background', 'who is ridha', 'about ridha', 'tell me about yourself', 'tell me about ridha', 'why hire', 'hello', 'hi')) {
-    return lines(profile.summary, 'Her profile includes experience at ' + jobs.map(j => j.company).join(', ') + '.', 'Featured projects: ' + projects.map(p => p.name).join(', ') + '.');
+  if (has('most recent internship', 'most recent completed internship', 'latest internship', 'last internship', 'last role', 'recent internship', 'recent role', 'previous internship') && !has('project', 'projects')) {
+    return compact('Ridha’s most recent completed internship was at Maximus, where she worked on the CX AI Innovation team from May to October 2026.', 'She developed and tested an AI-powered virtual assistant, built an AWS-based intent classification pipeline, and helped debug critical platform issues.');
   }
+  if (has('current role', 'currently', 'current job', 'right now', 'present role')) return current.overview;
+  if (has('summary', 'summarize', 'brief', 'introduce', 'overview', 'background', 'who is ridha', 'about ridha', 'tell me about yourself', 'tell me about ridha')) return profile.summary;
+  if (has('why hire', 'good candidate', 'stand out', 'makes her qualified', 'why should', 'strengths', 'what makes ridha')) {
+    return 'Ridha combines software and systems engineering experience with practical knowledge of generative AI, AWS, and software testing. At Maximus, she contributed to a multi-agent AI platform and helped root-cause three critical software defects. Her teaching assistant role also demonstrates experience communicating technical concepts and guiding students.';
+  }
+  if (has('skills', 'skill', 'technical', 'stack', 'languages', 'technologies', 'tools', 'programming')) {
+    if (has('security', 'networking', 'cybersecurity')) return 'Ridha has knowledge of TCP/IP, UDP, routing protocols, Wireshark, OpenSSL, and Kali Linux. Her SyncData.ai internship also involved compliance automation aligned with NIST, ISO 27001, and SOC 2.';
+    if (has('testing', 'qa', 'debugging')) return 'Ridha has experience with end-to-end and regression testing, test case development, quality assurance, and root cause analysis. At Maximus, she identified and helped validate fixes for three critical software defects.';
+    if (has('cloud', 'aws', 'systems')) return 'Ridha has hands-on AWS experience with Amazon Connect, Amazon Bedrock, Amazon Q in Connect, Lambda, and EC2. She has also worked with REST APIs, WebSockets, and serverless architecture.';
+    if (has('ai', 'ml', 'machine learning', 'generative ai')) return 'Ridha’s AI experience includes LLMs, prompt engineering, RAG, embeddings, intent classification, multi-agent orchestration, and hallucination detection. She applied these skills at Maximus and in her Ridha-GPT and Safefier projects.';
+    if (has('languages', 'coding', 'programming')) return 'Ridha’s programming skills include Python, Java, SQL, TypeScript, JavaScript, C, HTML, and CSS. She also works with React and Node.js.';
+    return 'Ridha’s strongest technical areas are software engineering, AWS cloud systems, generative AI, and software testing. She works with Python, Java, JavaScript/TypeScript, SQL, React, and Node.js, and has practical experience with Amazon Connect, Bedrock, Lambda, REST APIs, and WebSockets.';
+  }
+  if (has('experience', 'most recent experience', 'work history', 'intern', 'internship', 'internships', 'employment', 'worked', 'work experience', 'professional experience', 'work at', 'roles', 'companies', 'jobs') && !has('with', 'using', 'in aws', 'in ai', 'in python', 'in java', 'in testing', 'in cybersecurity')) {
+    return 'Ridha recently worked as a Systems Engineering Intern at Maximus, helping build and test an AWS-powered multi-agent AI assistant. She currently serves as an undergraduate teaching assistant at George Mason University. Her previous experience includes software and AI development at SyncData.ai and process automation at DLT Solutions.';
+  }
+  // A specific tool or technique can be answered with the most relevant recorded accomplishment.
+  const facts = [...jobs.flatMap(j => (j.bullets || []).map(text => ({text, label:j.company, kind:'job'}))), ...projects.flatMap(p => (p.details || []).map(text => ({text, label:p.name.split('|')[0].trim(), kind:'project'})))];
+  const rankedFacts = facts.map(f => ({...f, score:score(f.text,q)})).filter(f => f.score >= 2).sort((a,b) => b.score-a.score);
+  const allSkills = Object.entries(skills).filter(([key]) => !['certifications','honors_programs'].includes(key)).flatMap(([,items])=>items);
+  const matches = allSkills.filter(s => normalize(s).length > 1 && includes(q,s));
+  if (matches.length || rankedFacts.some(f => f.score >= 4)) {
+    const intro = matches.length ? 'Ridha has experience with ' + list(matches) + '.' : 'Ridha’s relevant experience includes the following.';
+    const matched = rankedFacts[0];
+    return matched ? compact(intro, (matched.kind === 'job' ? 'At ' : 'For ') + matched.label + ', ' + matched.text.replace(/^She /,'she ')) : intro;
+  }
+  if (has('hello', 'hi', 'hey')) return 'Hi! I’m Ridha’s portfolio assistant. Ask me about her software engineering experience, technical skills, projects, or education.';
   return unknown;
 }

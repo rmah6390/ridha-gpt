@@ -14,13 +14,26 @@ test('profile answers supported recruiter questions without fabricating facts', 
     ['Give me a brief summary of Ridha.', /Computer Science/],
     ['What are Ridha’s strongest technical skills?', /Python/],
     ['What projects has Ridha deployed recently?', /https:\/\/ridha-gpts.netlify.app/],
-    ['Tell me about Ridha’s work experience.', /SyncData.ai/],
+    ['Tell me about Ridha’s work experience.', /Maximus.*George Mason University/],
+    ['What did Ridha do at Maximus?', /Amazon Connect.*Amazon Bedrock/],
+    ['Who is Ridha?', /Spring 2027/],
+    ['What is her current role?', /teaching assistant/],
+    ['What did she do with regression testing at Maximus?', /three critical software defects/],
+    ['What is Safefier?', /60-hour hackathon/],
+    ['When did Ridha leave DLT?', /May 2026/],
     ['How do I contact Ridha?', /linkedin.com\/in\/ridha-mahmood/],
-    ['What is her clearance?', /can’t confirm/],
+    ['What is her clearance?', /does not state that she currently holds an active clearance/],
     ['What is her favorite color?', /can’t confirm/],
-    ['What is the Discord bot?', /SQLite/],
+    ['What is the Discord bot?', /can’t confirm/],
     ['Certifications.', /Azure Database Administrator/]
   ]) assert.match(profileAnswer(q, profile), expected, q);
+  const projects = profileAnswer("What projects has Ridha built?", profile);
+  assert.match(projects, /Ridha-GPT/);
+  assert.match(projects, /Safefier/);
+  assert.doesNotMatch(projects, /Discord Bot|Accessibility Website|^•/m);
+  assert.ok(projects.length < 600, 'project answer is concise');
+  assert.doesNotMatch(profileAnswer("Tell me about her experience", profile), /•/);
+  assert.deepEqual(profile.projects.map(p => p.name.split(" | ")[0]), ["Ridha-GPT", "Safefier"]);
 });
 
 test('missing API key and invalid input', async () => {
