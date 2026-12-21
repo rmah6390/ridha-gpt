@@ -7,10 +7,10 @@ export default {
   theme: {
     extend: {
       colors: {
-        background: '#0b0218',
-        surface: '#14032c',
-        accent: '#7c3aed',
-        accentMuted: '#a855f7',
+        background: '#151515',
+        surface: '#202020',
+        accent: '#ffffff',
+        accentMuted: '#b0b0b0',
       },
     },
   },
