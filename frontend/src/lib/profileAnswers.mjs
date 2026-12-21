@@ -23,7 +23,7 @@ const projectLink = p => p.live ?? p.demo ?? p.repo;
 const projectReply = (p, question, wantsLinks) => {
   if (!p) return 'I can’t confirm that project.';
   const focused = ranked(p.details || [], question);
-  return compact(p.desc, focused[0]?.text || p.details?.[0]) + (wantsLinks && projectLink(p) ? '\n\n' + projectLink(p) : '');
+  return compact(p.desc, focused[0]?.text || p.details?.[0]) + (wantsLinks && projectLink(p) ? ' You can explore the project at ' + projectLink(p) + '.' : '');
 };
 const unknown = 'I can’t confirm that detail about Ridha. Feel free to ask about her work, technical skills, projects, or education.';
 
@@ -74,7 +74,7 @@ export function profileAnswer(question, profile) {
   if (namedProject) return projectReply(namedProject, q, wantsLinks || has('project', 'built', 'what is', 'how does'));
   if (has('project', 'projects', 'portfolio', 'deployed', 'repositories', 'side projects', 'demo', 'hackathon') || (has('built') && !has('with', 'using', 'at'))) {
     if (has('deployed', 'live') && !has('projects')) return 'Ridha-GPT is deployed on Netlify and uses React, Netlify Functions, and OpenAI to answer questions about Ridha. You can visit it at ' + projects[0].live + '.';
-    return compact(projects.map((p,i) => i === 0 ? p.desc : p.desc.replace(/^Ridha built /, 'She also built '))) + '\n\n' + projects.map(p => p.name.split('|')[0].trim() + ': ' + projectLink(p)).join('\n');
+    return compact(projects.map((p,i) => i === 0 ? p.desc : p.desc.replace(/^Ridha built /, 'She also built '))) + ' You can explore Ridha-GPT at ' + projectLink(projects[0]) + ' and Safefier at ' + projectLink(projects[1]) + '.';
   }
   if (has('most recent internship', 'most recent completed internship', 'latest internship', 'last internship', 'last role', 'recent internship', 'recent role', 'previous internship') && !has('project', 'projects')) {
     return compact('Ridha’s most recent completed internship was at Maximus, where she worked on the CX AI Innovation team from May to October 2026.', 'She developed and tested an AI-powered virtual assistant, built an AWS-based intent classification pipeline, and helped debug critical platform issues.');
@@ -101,7 +101,7 @@ export function profileAnswer(question, profile) {
   const allSkills = Object.entries(skills).filter(([key]) => !['certifications','honors_programs'].includes(key)).flatMap(([,items])=>items);
   const matches = allSkills.filter(s => normalize(s).length > 1 && includes(q,s));
   if (matches.length || rankedFacts.some(f => f.score >= 4)) {
-    const intro = matches.length ? 'Ridha has experience with ' + list(matches) + '.' : 'Ridha’s relevant experience includes the following.';
+    const intro = matches.length ? 'Ridha has experience with ' + list(matches) + '.' : 'Ridha has relevant hands-on experience in this area.';
     const matched = rankedFacts[0];
     return matched ? compact(intro, (matched.kind === 'job' ? 'At ' : 'For ') + matched.label + ', ' + matched.text.replace(/^She /,'she ')) : intro;
   }

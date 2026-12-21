@@ -32,6 +32,8 @@ test('profile answers supported recruiter questions without fabricating facts', 
   assert.match(projects, /Safefier/);
   assert.doesNotMatch(projects, /Discord Bot|Accessibility Website|^•/m);
   assert.ok(projects.length < 600, 'project answer is concise');
+  assert.ok(projects.endsWith('.'), 'project reply ends with a complete sentence');
+  assert.doesNotMatch(projects, /\n/, 'project links appear in a natural sentence');
   assert.doesNotMatch(profileAnswer("Tell me about her experience", profile), /•/);
   assert.deepEqual(profile.projects.map(p => p.name.split(" | ")[0]), ["Ridha-GPT", "Safefier"]);
 });

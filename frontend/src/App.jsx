@@ -36,6 +36,7 @@ export default function App() {
   async function ask(value) {
     const question = (value ?? input).trim();
     if (!question || question.length > 600 || active.current) return;
+    const startedAt = performance.now();
     const controller = new AbortController();
     active.current = controller;
     setInput('');
@@ -58,6 +59,9 @@ export default function App() {
       reply = { content: profileAnswer(question, profile), mode: 'profile' };
     } finally {
       clearTimeout(timeout);
+      // Keep a short, visible loading transition even for very fast profile responses.
+      const remaining = 650 - (performance.now() - startedAt);
+      if (active.current === controller && remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
       if (active.current === controller) {
         active.current = null;
         setMessages(prev => [...prev, { role: 'assistant', ...reply }]);
@@ -89,7 +93,7 @@ export default function App() {
     <div className="app-shell">
       <aside className="sidebar">
         <a className="brand" href="/" aria-label="Ridha GPT home">
-          <span className="brand-mark">R.</span><span>Ridha-GPT<small>PERSONAL PORTFOLIO</small></span>
+          <span className="brand-mark">R.</span><span>Ridha-GPT<small>Personal assistant</small></span>
         </a>
         <button className="new-chat" onClick={reset}><span aria-hidden="true">＋</span> New conversation</button>
         <div className="sidebar-section">
@@ -119,10 +123,10 @@ export default function App() {
           {!messages.length ? (
             <section className="welcome">
               <div className="welcome-mark" aria-hidden="true">R<span>.</span></div>
-              <h1>Get to know <span>Ridha.</span></h1>
-              <p>Explore Ridha’s experience in software engineering, cloud systems, and generative AI.</p>
-              <p className="education-line">George Mason University <span aria-hidden="true">·</span> Class of Spring 2027 (expected)</p>
-              <div className="quick-label">Start a conversation</div>
+              <h1>What would you like to know?</h1>
+              <p>Ask me anything about Ridha’s experience, projects, and technical skills.</p>
+              <p className="education-line">George Mason University <span aria-hidden="true">·</span> Expected graduation: Spring 2027</p>
+              
               <div className="prompt-grid">
                 {prompts.map(p => <button key={p.title} className="prompt-card" onClick={() => ask(p.question)} disabled={loading}>
                   <span className="prompt-mark" aria-hidden="true">{p.mark}</span><span className="prompt-text"><strong>{p.title}</strong><span>{p.detail}</span></span><span className="prompt-arrow" aria-hidden="true">↗</span>
@@ -139,7 +143,7 @@ export default function App() {
                   {m.role === 'assistant' && <button className="copy-button" onClick={() => copy(m.content, i)} aria-label="Copy answer">{copied === i ? '✓ Copied' : '▢ Copy'}</button>}
                 </div>
               </article>)}
-              {loading && <article className="message assistant"><span className="message-avatar" aria-hidden="true">R.</span><div><div className="message-name">Ridha-GPT</div><div className="thinking" role="status"><i/><i/><i/><span>Preparing an answer…</span></div></div></article>}
+              {loading && <article className="message assistant"><span className="message-avatar" aria-hidden="true">R.</span><div><div className="message-name">Ridha-GPT</div><div className="thinking" role="status"><i/><i/><i/><span>Thinking…</span></div></div></article>}
             </section>
           )}
           <div ref={bottom}/>
