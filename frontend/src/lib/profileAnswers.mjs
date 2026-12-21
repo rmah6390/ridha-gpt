@@ -44,8 +44,11 @@ export function profileAnswer(question, profile, history = []) {
   }
   if (has('portfolio website', 'personal website', 'portfolio link', 'ridhamahmood com') && !has('project', 'projects', 'built', 'how does')) return 'You can explore Ridha’s engineering portfolio at ' + profile.links.portfolio + '.';
   if (has('salary', 'compensation', 'age', 'address', 'phone', 'gpa', 'visa', 'sponsorship', 'references', 'married', 'religion', 'politics')) return unknown;
+  if (has('entire mva', 'whole mva', 'entire virtual assistant', 'whole virtual assistant', 'entire platform', 'whole platform') && has('mva', 'maximus', 'virtual assistant')) {
+    return 'Ridha did not develop the entire Maximus Virtual Assistant (MVA). She designed, developed, and tested its reusable, contact center-agnostic AI routing layer, using Amazon Connect, Amazon Bedrock, and Amazon Q in Connect. It supported three specialist AI agents, cross-agent handoffs, and backend-enforced three-tier identity verification.';
+  }
   if (has('recruiter', 'hiring manager', 'why hire', 'good candidate', 'stand out', 'makes her qualified', 'why should', 'what makes ridha', 'worth hiring')) {
-    return 'As a recruiter, the key thing to know about Ridha is that she has hands-on experience building and testing AI-powered systems, not just coursework. At Maximus, she contributed to a multi-agent AWS platform, investigated three critical software defects, and helped integrate real-time dashboard controls. Her current teaching assistant role also shows that she can communicate complex technical concepts clearly.';
+    return 'As a recruiter, the key thing to know about Ridha is that she has hands-on experience building and testing AI-powered systems, not just coursework. At Maximus, she developed and tested a reusable AI routing layer for MVA, investigated three critical software defects, and helped integrate real-time dashboard controls. Her current teaching assistant role also shows that she can communicate complex technical concepts clearly.';
   }
   if (isFollowUp(question)) {
     const prior = normalize(previousTopic(history));
@@ -69,7 +72,7 @@ export function profileAnswer(question, profile, history = []) {
     if (['skill','skills','technical','stack'].some(t => includes(prior,t))) {
       return 'Ridha has applied her technical skills in practical settings. She built an intent-classification pipeline using Claude, Amazon Bedrock and AWS Lambda, and used REST APIs and WebSockets to support a live operations dashboard at Maximus. She also has experience with software testing and troubleshooting.';
     }
-    return 'Beyond her computer science studies, Ridha has practical experience taking AI and software systems from development through testing. At Maximus, she helped develop an AI-powered virtual assistant with three specialist agents and root-caused three critical software defects. She also supports four sections of a senior-level computing ethics and law course at GMU.';
+    return 'Beyond her computer science studies, Ridha has practical experience taking AI and software systems from development through testing. At Maximus, she developed and tested a reusable AI routing layer for MVA that supported three specialist AI agents and root-caused three critical software defects. She also supports four sections of a senior-level computing ethics and law course at GMU.';
   }
   if (has('clearance', 'citizenship', 'citizen', 'work authorization', 'eligible for clearance', 'security clearance')) {
     return 'Ridha’s profile lists U.S. citizenship and eligibility for a security clearance. It does not state that she currently holds an active clearance.';
@@ -109,12 +112,12 @@ export function profileAnswer(question, profile, history = []) {
     return compact(projects.map((p,i) => i === 0 ? p.desc : p.desc.replace(/^Ridha built /, 'She also built '))) + ' You can explore Ridha-GPT at ' + projectLink(projects[0]) + ' and Safefier at ' + projectLink(projects[1]) + '.';
   }
   if (has('most recent internship', 'most recent completed internship', 'latest internship', 'last internship', 'last role', 'recent internship', 'recent role', 'previous internship') && !has('project', 'projects')) {
-    return compact('Ridha’s most recent completed internship was at Maximus, where she worked on the CX AI Innovation team from May to October 2026.', 'She developed and tested an AI-powered virtual assistant, built an AWS-based intent classification pipeline, and helped debug critical platform issues.');
+    return compact('Ridha’s most recent completed internship was at Maximus, where she worked on the CX AI Innovation team from May to October 2026.', 'She developed and tested a reusable, contact center-agnostic AI routing layer for MVA, built an AWS-based intent classification pipeline, and helped debug critical platform issues.');
   }
   if (has('current role', 'currently', 'current job', 'right now', 'present role')) return current.overview;
   if (has('summary', 'summarize', 'brief', 'introduce', 'overview', 'background', 'who is ridha', 'about ridha', 'tell me about yourself', 'tell me about ridha')) return profile.summary;
   if (has('why hire', 'good candidate', 'stand out', 'makes her qualified', 'why should', 'strengths', 'what makes ridha')) {
-    return 'Ridha combines software and systems engineering experience with practical knowledge of generative AI, AWS, and software testing. At Maximus, she contributed to a multi-agent AI platform and helped root-cause three critical software defects. Her teaching assistant role also demonstrates experience communicating technical concepts and guiding students.';
+    return 'Ridha combines software and systems engineering experience with practical knowledge of generative AI, AWS, and software testing. At Maximus, she developed and tested a reusable AI routing layer for MVA and helped root-cause three critical software defects. Her teaching assistant role also demonstrates experience communicating technical concepts and guiding students.';
   }
   if (has('skills', 'skill', 'technical', 'stack', 'languages', 'technologies', 'tools', 'programming')) {
     if (has('security', 'networking', 'cybersecurity')) return 'Ridha has knowledge of TCP/IP, UDP, routing protocols, Wireshark, OpenSSL, and Kali Linux. Her SyncData.ai internship also involved compliance automation aligned with NIST, ISO 27001, and SOC 2.';
@@ -125,7 +128,7 @@ export function profileAnswer(question, profile, history = []) {
     return 'Ridha’s strongest technical areas are software engineering, AWS cloud systems, generative AI, and software testing. She works with Python, Java, JavaScript/TypeScript, SQL, React, and Node.js, and has practical experience with Amazon Connect, Bedrock, Lambda, REST APIs, and WebSockets.';
   }
   if (has('experience', 'most recent experience', 'work history', 'intern', 'internship', 'internships', 'employment', 'worked', 'work experience', 'professional experience', 'work at', 'roles', 'companies', 'jobs') && !has('with', 'using', 'in aws', 'in ai', 'in python', 'in java', 'in testing', 'in cybersecurity')) {
-    return 'Ridha recently worked as a Systems Engineering Intern at Maximus, helping build and test an AWS-powered multi-agent AI assistant. She currently serves as an undergraduate teaching assistant at George Mason University. Her previous experience includes software and AI development at SyncData.ai and process automation at DLT Solutions.';
+    return 'Ridha recently worked as a Systems Engineering Intern at Maximus, designing, developing, and testing a reusable AI routing layer for MVA. She currently serves as an undergraduate teaching assistant at George Mason University. Her previous experience includes software and AI development at SyncData.ai and process automation at DLT Solutions.';
   }
   // A specific tool or technique can be answered with the most relevant recorded accomplishment.
   const facts = [...jobs.flatMap(j => (j.bullets || []).map(text => ({text, label:j.company, kind:'job'}))), ...projects.flatMap(p => (p.details || []).map(text => ({text, label:p.name.split('|')[0].trim(), kind:'project'})))];

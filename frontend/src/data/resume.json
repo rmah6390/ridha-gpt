@@ -106,11 +106,13 @@
         "MVA",
         "Maximus Virtual Assistant",
         "CX AI Innovation",
-        "systems engineering intern"
+        "systems engineering intern",
+        "AI routing layer",
+        "contact center-agnostic routing layer"
       ],
-      "overview": "At Maximus, Ridha helped develop and test the Maximus Virtual Assistant, an AI-powered call-routing and multi-agent orchestration platform built on Amazon Connect, Amazon Bedrock, and Amazon Q in Connect. She also worked on intent classification, regression testing, and real-time dashboard integrations.",
+      "overview": "At Maximus, Ridha designed, developed, and tested a reusable, contact center-agnostic AI routing layer for the Maximus Virtual Assistant (MVA) using Amazon Connect, Amazon Bedrock, and Amazon Q in Connect. Her contribution was the routing layer, not development of the entire MVA platform. She also worked on intent classification, regression testing, and real-time dashboard integrations.",
       "bullets": [
-        "She helped develop and test three specialist AI agents for Account, Repayment, and Appeals, with cross-specialist hand-offs and three-tier identity verification backed by a server-side authentication gate.",
+        "She developed and tested a universal AI routing layer designed for use across contact centers, supporting three specialist AI agents for Account, Repayment, and Appeals, cross-agent handoffs, and backend-enforced three-tier identity verification.",
         "She built a multi-intent classification pipeline using Claude on Amazon Bedrock and AWS Lambda, refining prompts and validating results against real call transcripts to improve classification accuracy.",
         "She identified and root-caused three critical software defects involving model hallucination, JSON parsing, and session-state contamination, then validated each fix through end-to-end regression testing.",
         "She partnered with a teammate to build REST API endpoints and WebSocket real-time updates for an AWS EC2 operations dashboard with four supervisor controls: monitor, barge-in, queue transfer, and return to bot.",
