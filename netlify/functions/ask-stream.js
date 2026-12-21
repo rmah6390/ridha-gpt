@@ -1,4 +1,4 @@
-import { answerQuestion, parseQuestion } from "./_shared/answer.mjs";
+import { answerQuestion, parseRequest } from "./_shared/answer.mjs";
 
 const sse = (statusCode, body) => ({
   statusCode,
@@ -8,8 +8,8 @@ const sse = (statusCode, body) => ({
 
 export const handler = async (event) => {
   if (!["GET", "POST"].includes(event.httpMethod)) return sse(405, { error: "Method not allowed." });
-  const question = parseQuestion(event);
-  if (!question) return sse(400, { error: "Enter a question between 1 and 600 characters." });
-  try { return sse(200, await answerQuestion(question)); }
+  const request = parseRequest(event);
+  if (!request) return sse(400, { error: "Enter a question between 1 and 600 characters." });
+  try { return sse(200, await answerQuestion(request.question, request.history)); }
   catch { return sse(503, { error: "The assistant is temporarily unavailable." }); }
 };

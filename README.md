@@ -7,8 +7,8 @@ Live demo: [ridha-gpts.netlify.app](https://ridha-gpts.netlify.app/)
 ## Features
 
 - Responsive React chat interface, suggested recruiter questions, and direct professional links.
-- OpenAI-powered answers with retrieval from the public profile.
-- Automatic résumé-based fallback when API credits run out, a key is missing, or the AI/network is unavailable. Fallback answers are labeled and never use a paid AI service.
+- OpenAI-powered answers using GPT-6 Luna and retrieval from the public profile. Recent chat turns are included for contextual follow-up questions.
+- Automatic conversational profile-based fallback when API credits run out, a key is missing, or the AI/network is unavailable. Fallback answers are labeled and never use a paid AI service.
 - A temporary cooldown after upstream errors avoids repeated unsuccessful requests.
 - Server-side API credentials; public-facing errors never include upstream billing details.
 

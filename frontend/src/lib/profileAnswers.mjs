@@ -1,3 +1,4 @@
+import { cleanHistory, isFollowUp, previousTopic } from './conversation.mjs';
 // Natural, short responses grounded exclusively in the public professional profile.
 // This deterministic fallback is used only when the OpenAI service is unavailable.
 const normalize = (s) => String(s ?? '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9+#]+/g, ' ').trim();
@@ -27,7 +28,7 @@ const projectReply = (p, question, wantsLinks) => {
 };
 const unknown = 'I can’t confirm that detail about Ridha. Feel free to ask about her work, technical skills, projects, or education.';
 
-export function profileAnswer(question, profile) {
+export function profileAnswer(question, profile, history = []) {
   const q = normalize(question);
   const has = (...phrases) => phrases.some(phrase => includes(q, phrase));
   const skills = profile.technical_skills || {};
@@ -39,6 +40,33 @@ export function profileAnswer(question, profile) {
   const wantsTime = has('when', 'dates', 'date', 'how long', 'duration', 'start', 'end');
   const wantsPlace = has('where', 'location', 'remote', 'hybrid', 'onsite');
   if (has('salary', 'compensation', 'age', 'address', 'phone', 'gpa', 'visa', 'sponsorship', 'references', 'married', 'religion', 'politics')) return unknown;
+  if (has('recruiter', 'hiring manager', 'why hire', 'good candidate', 'stand out', 'makes her qualified', 'why should', 'what makes ridha', 'worth hiring')) {
+    return 'As a recruiter, the key thing to know about Ridha is that she has hands-on experience building and testing AI-powered systems, not just coursework. At Maximus, she contributed to a multi-agent AWS platform, investigated three critical software defects, and helped integrate real-time dashboard controls. Her current teaching assistant role also shows that she can communicate complex technical concepts clearly.';
+  }
+  if (isFollowUp(question)) {
+    const prior = normalize(previousTopic(history));
+    const job = jobs.find(j => (j.aliases || []).some(a => includes(prior, a)));
+    const project = projects.find(p => (p.aliases || []).some(a => includes(prior, a)));
+    const previousAnswer = cleanHistory(history).filter(m => m.role === 'assistant').at(-1)?.content || '';
+    const more = (facts) => facts.filter(f => !normalize(previousAnswer).includes(normalize(f))).slice(0,2);
+    if (job && job.bullets?.length) {
+      const details = more(job.bullets);
+      if (details.length) return compact('At ' + job.company + ', ' + details[0].replace(/^She /, 'Ridha '), details[1]);
+      return job.overview;
+    }
+    if (project && project.details?.length) {
+      const details = more(project.details);
+      if (details.length) return compact('For ' + project.name.split('|')[0].trim() + ', ' + details[0].replace(/^She /, 'Ridha '), details[1]);
+      return project.desc;
+    }
+    if (['project', 'projects', 'portfolio'].some(t => includes(prior,t))) {
+      return 'Beyond building Ridha-GPT, Ridha implemented embeddings and cosine similarity to ground the assistant’s answers in her profile. For Safefier, she wrote backend safety checks and test cases and helped deliver a working prototype during the 60-hour PatriotHacks hackathon.';
+    }
+    if (['skill','skills','technical','stack'].some(t => includes(prior,t))) {
+      return 'Ridha has applied her technical skills in practical settings. She built an intent-classification pipeline using Claude, Amazon Bedrock and AWS Lambda, and used REST APIs and WebSockets to support a live operations dashboard at Maximus. She also has experience with software testing and troubleshooting.';
+    }
+    return 'Beyond her computer science studies, Ridha has practical experience taking AI and software systems from development through testing. At Maximus, she helped develop an AI-powered virtual assistant with three specialist agents and root-caused three critical software defects. She also supports four sections of a senior-level computing ethics and law course at GMU.';
+  }
   if (has('clearance', 'citizenship', 'citizen', 'work authorization', 'eligible for clearance', 'security clearance')) {
     return 'Ridha’s profile lists U.S. citizenship and eligibility for a security clearance. It does not state that she currently holds an active clearance.';
   }

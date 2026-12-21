@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import profile from './data/resume.json';
 import { profileAnswer } from './lib/profileAnswers.mjs';
+import { cleanHistory } from './lib/conversation.mjs';
 
 const prompts = [
   { title: 'Professional background', detail: 'A quick introduction', mark: '↗', question: 'Give me a brief summary of Ridha.' },
@@ -36,18 +37,19 @@ export default function App() {
   async function ask(value) {
     const question = (value ?? input).trim();
     if (!question || question.length > 600 || active.current) return;
+    const history = cleanHistory(messages);
     const startedAt = performance.now();
     const controller = new AbortController();
     active.current = controller;
     setInput('');
     setMessages(prev => [...prev, { role: 'user', content: question }]);
     setLoading(true);
-    const timeout = setTimeout(() => controller.abort('timeout'), 12000);
+    const timeout = setTimeout(() => controller.abort('timeout'), 20000);
     let reply;
     try {
       const result = await fetch('/api/ask', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question }), signal: controller.signal
+        body: JSON.stringify({ question, history }), signal: controller.signal
       });
       if (!result.ok) throw new Error('Unavailable');
       const data = await result.json();
@@ -56,7 +58,7 @@ export default function App() {
     } catch {
       // The public profile is also bundled locally, so static hosting/network failures
       // never leave a recruiter staring at infrastructure errors.
-      reply = { content: profileAnswer(question, profile), mode: 'profile' };
+      reply = { content: profileAnswer(question, profile, history), mode: 'profile' };
     } finally {
       clearTimeout(timeout);
       // Keep a short, visible loading transition even for very fast profile responses.
