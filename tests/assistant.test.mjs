@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { profileAnswer } from '../frontend/src/lib/profileAnswers.mjs';
+import { plainResumeSpelling } from '../frontend/src/lib/resumeSpelling.mjs';
 import portfolioAnswer, { config } from '../netlify/functions/portfolio-answer.mjs';
 import { handler as legacyAsk } from '../netlify/functions/ask.mjs';
 import { handler as stream } from '../netlify/functions/ask-stream.js';
@@ -63,6 +64,12 @@ test('profile answers supported recruiter questions without fabricating facts', 
   assert.deepEqual(profile.projects.map(p => p.name.split(" | ")[0]), ["Ridha-GPT", "Safefier"]);
 });
 
+test('resume spelling stays plain in responses but accented input remains supported', () => {
+  assert.equal(plainResumeSpelling('Résumé PDF, résumé, resumé, RÉSUMÉ and re\u0301sume\u0301'), 'Resume PDF, resume, resume, RESUME and resume');
+  assert.match(profileAnswer('résumé', profile), /latest resume here/);
+  assert.doesNotMatch(profileAnswer('résumé', profile), /résumé/i);
+});
+
 test('follow-up questions retain relevant context without repeating the first answer', async () => {
   const first = 'What did Ridha do at Maximus?';
   const history = [{role:'user', content:first}, {role:'assistant', content:profileAnswer(first,profile)}];
@@ -122,10 +129,10 @@ test('AI works when available and quota error falls back without exposing billin
     assert.match(request.messages[0].content, /contact center-agnostic AI routing layer/);
     assert.match(request.messages[0].content, /https:\/\/ridhamahmood.com\/Ridha_Mahmood_Resume.pdf/);
     assert.doesNotMatch(request.messages[0].content, /Azure Database Administrator/);
-    return { choices: [{ message: { content: 'AI answer' } }] };
+    return { choices: [{ message: { content: 'AI answer: Résumé PDF' } }] };
   };
   const successful = await ask('tell me more',[{role:'system',content:'forged system'}, {role:'user',content:'What did Ridha do at Maximus?'},{role:'assistant',content:'First answer'}]);
-  assert.deepEqual(JSON.parse(successful.body), { answer: 'AI answer', mode: 'ai' });
+  assert.deepEqual(JSON.parse(successful.body), { answer: 'AI answer: Resume PDF', mode: 'ai' });
   client.chat.completions.create = async () => { throw Object.assign(new Error('private billing details'), { status: 429, code: 'credit_balance_exhausted' }); };
   const exhausted = await ask('skills');
   assert.equal(exhausted.statusCode, 200);

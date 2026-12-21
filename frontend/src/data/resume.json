@@ -200,7 +200,7 @@
       "desc": "Ridha built Ridha-GPT, a conversational profile assistant that uses React, Node.js, Netlify Functions, and the OpenAI API to answer questions about her professional experience.",
       "details": [
         "She implemented a retrieval-augmented generation (RAG) pipeline with embeddings and cosine similarity to ground LLM responses in her profile data and support contextual follow-up questions.",
-        "She implemented rate limiting, secure server-side API key management, and a résumé-based fallback for API limits or outages."
+        "She implemented rate limiting, secure server-side API key management, and a resume-based fallback for API limits or outages."
       ],
       "live": "https://ridha-gpts.netlify.app",
       "repo": "https://github.com/rmah6390/ridha-gpt"

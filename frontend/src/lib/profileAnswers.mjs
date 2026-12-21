@@ -39,8 +39,8 @@ export function profileAnswer(question, profile, history = []) {
   const wantsLinks = has('link', 'links', 'live', 'deployed', 'demo', 'repository', 'repo', 'github', 'devpost', 'where can i see');
   const wantsTime = has('when', 'dates', 'date', 'how long', 'duration', 'start', 'end');
   const wantsPlace = has('where', 'location', 'remote', 'hybrid', 'onsite');
-  if (has('resume', 'résumé', 'cv', 'curriculum vitae') && (has('download', 'pdf', 'link', 'file', 'copy', 'see', 'view', 'where', 'get', 'send', 'share') || /^(?:(?:ridhas|her|the|latest|updated) )?(?:resume|cv)$/.test(q) || has('show me', 'can i have'))) {
-    return 'You can view or download Ridha’s latest résumé here: ' + profile.links.resume;
+  if (has('resume', 'cv', 'curriculum vitae') && (has('download', 'pdf', 'link', 'file', 'copy', 'see', 'view', 'where', 'get', 'send', 'share') || /^(?:(?:ridhas|her|the|latest|updated) )?(?:resume|cv)$/.test(q) || has('show me', 'can i have'))) {
+    return 'You can view or download Ridha’s latest resume here: ' + profile.links.resume;
   }
   if (has('portfolio website', 'personal website', 'portfolio link', 'ridhamahmood com') && !has('project', 'projects', 'built', 'how does')) return 'You can explore Ridha’s engineering portfolio at ' + profile.links.portfolio + '.';
   if (has('salary', 'compensation', 'age', 'address', 'phone', 'gpa', 'visa', 'sponsorship', 'references', 'married', 'religion', 'politics')) return unknown;

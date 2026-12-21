@@ -31,7 +31,7 @@ npm run build --prefix frontend
 node --test tests/assistant.test.mjs
 ```
 
-Frontend development without Netlify uses the local fallback if the API is unreachable. For AI answers on Netlify, configure `OPENAI_API_KEY` in the site's server-side environment variables and maintain API billing credits. Never include the key in client-side code. Without credits, résumé-based questions remain available but unrestricted general AI answers are not.
+Frontend development without Netlify uses the local fallback if the API is unreachable. For AI answers on Netlify, configure `OPENAI_API_KEY` in the site's server-side environment variables and maintain API billing credits. Never include the key in client-side code. Without credits, resume-based questions remain available but unrestricted general AI answers are not.
 
 ## Contact
 

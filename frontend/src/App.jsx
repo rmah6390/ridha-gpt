@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import profile from './data/resume.json';
 import { profileAnswer } from './lib/profileAnswers.mjs';
 import { cleanHistory } from './lib/conversation.mjs';
+import { plainResumeSpelling } from './lib/resumeSpelling.mjs';
 
 const prompts = [
   { title: 'Professional background', detail: 'A quick introduction', mark: '↗', question: 'Give me a brief summary of Ridha.' },
@@ -71,7 +72,7 @@ export default function App() {
       if (active.current === controller && remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
       if (active.current === controller) {
         active.current = null;
-        setMessages(prev => [...prev, { role: 'assistant', ...reply }]);
+        setMessages(prev => [...prev, { role: 'assistant', ...reply, content: plainResumeSpelling(reply.content) }]);
         setLoading(false);
         field.current?.focus({ preventScroll: true });
       }
@@ -112,7 +113,7 @@ export default function App() {
           <a href={profile.links.github} target="_blank" rel="noopener noreferrer">GitHub <span>↗</span></a>
           <a href={profile.links.linkedin_full} target="_blank" rel="noopener noreferrer">LinkedIn <span>↗</span></a>
           <a href={'mailto:' + profile.contact.email}>Email Ridha <span>↗</span></a>
-          <a href={profile.links.resume} target="_blank" rel="noopener noreferrer">Résumé PDF <span>↗</span></a>
+          <a href={profile.links.resume} target="_blank" rel="noopener noreferrer">Resume PDF <span>↗</span></a>
         </div>
       </aside>
 
@@ -164,7 +165,7 @@ export default function App() {
             <input ref={field} id="question" placeholder="Ask anything about Ridha…" value={input} onChange={e => setInput(e.target.value)} maxLength={600} autoComplete="off" />
             <button type="submit" className="send" disabled={loading || !input.trim()} aria-label="Send question"><span>Send</span><span aria-hidden="true">↑</span></button>
           </form>
-          {embedded ? <div className="embedded-footer"><button type="button" className="embedded-reset" onClick={reset}><span aria-hidden="true">＋</span> New conversation</button><span>Confirm important details with Ridha.</span></div> : <p className="footnote">Confirm important details directly with Ridha. <span className="mobile-github"><a href={profile.links.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a> · <a href={profile.links.resume} target="_blank" rel="noopener noreferrer">Résumé ↗</a></span></p>}
+          {embedded ? <div className="embedded-footer"><button type="button" className="embedded-reset" onClick={reset}><span aria-hidden="true">＋</span> New conversation</button><span>Confirm important details with Ridha.</span></div> : <p className="footnote">Confirm important details directly with Ridha. <span className="mobile-github"><a href={profile.links.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a> · <a href={profile.links.resume} target="_blank" rel="noopener noreferrer">Resume ↗</a></span></p>}
         </footer>
       </main>
     </div>

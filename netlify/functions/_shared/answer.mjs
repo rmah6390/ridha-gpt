@@ -1,6 +1,7 @@
 import { SYSTEM_PROMPT, getOpenAI, buildContext, loadResume } from "./rag.mjs";
 import { profileAnswer } from "../../../frontend/src/lib/profileAnswers.mjs";
 import { cleanHistory, retrievalQuestion } from "../../../frontend/src/lib/conversation.mjs";
+import { plainResumeSpelling } from "../../../frontend/src/lib/resumeSpelling.mjs";
 
 let cooldownUntil = 0;
 const local = (question, profile, history) => ({ answer: profileAnswer(question, profile, history), mode: "profile" });
@@ -22,7 +23,7 @@ export async function answerQuestion(question, suppliedHistory = []) {
       ]
     });
     const answer = result.choices?.[0]?.message?.content?.trim();
-    return answer ? { answer, mode: "ai" } : local(question, profile, history);
+    return answer ? { answer: plainResumeSpelling(answer), mode: "ai" } : local(question, profile, history);
   } catch (error) {
     console.warn("AI unavailable", { status: error.status, code: error.code });
     cooldownUntil = Date.now() + (error.status === 429 ? 60_000 : 30_000);
