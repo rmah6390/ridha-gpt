@@ -22,6 +22,7 @@ function AnswerText({ content }) {
 }
 
 export default function App() {
+  const embedded = new URLSearchParams(window.location.search).get('embed') === '1';
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -96,7 +97,7 @@ export default function App() {
   }
 
   return (
-    <div className="app-shell">
+    <div className={embedded ? "app-shell is-embedded" : "app-shell"}>
       <aside className="sidebar">
         <a className="brand" href="/" aria-label="Ridha GPT home">
           <span className="brand-mark">R.</span><span>Ridha-GPT<small>Personal assistant</small></span>
@@ -129,8 +130,8 @@ export default function App() {
           {!messages.length ? (
             <section className="welcome">
               <div className="welcome-mark" aria-hidden="true">R<span>.</span></div>
-              <h1>What would you like to know?</h1>
-              <p>Ask me anything about Ridha’s experience, projects, and technical skills.</p>
+              <h1>{embedded ? "Ask me about Ridha." : "What would you like to know?"}</h1>
+              <p>{embedded ? "Explore her experience, projects, and skills." : "Ask me anything about Ridha’s experience, projects, and technical skills."}</p>
               <p className="education-line">George Mason University <span aria-hidden="true">·</span> Expected graduation: Spring 2027</p>
               
               <div className="prompt-grid">
@@ -162,7 +163,7 @@ export default function App() {
             <input ref={field} id="question" placeholder="Ask anything about Ridha…" value={input} onChange={e => setInput(e.target.value)} maxLength={600} autoComplete="off" />
             <button type="submit" className="send" disabled={loading || !input.trim()} aria-label="Send question"><span>Send</span><span aria-hidden="true">↑</span></button>
           </form>
-          <p className="footnote">Confirm important details directly with Ridha. <span className="mobile-github"><a href={profile.links.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a></span></p>
+          {embedded ? <div className="embedded-footer"><button type="button" className="embedded-reset" onClick={reset}><span aria-hidden="true">＋</span> New conversation</button><span>Confirm important details with Ridha.</span></div> : <p className="footnote">Confirm important details directly with Ridha. <span className="mobile-github"><a href={profile.links.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a></span></p>}
         </footer>
       </main>
     </div>

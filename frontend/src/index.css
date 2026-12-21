@@ -162,3 +162,41 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation: none!important; transition: none!important; scroll-behavior: auto!important; }
 }
+
+/* The compact portfolio embed shares the same neutral canvas without repeating site navigation. */
+.app-shell.is-embedded { display: flex; flex-direction: column; height: 100vh; height: 100dvh; background: #151515; }
+.is-embedded .sidebar, .is-embedded .topbar { display: none; }
+.is-embedded .workspace { flex: 1; min-height: 0; background: #151515; }
+.is-embedded .conversation { padding: 14px 20px 6px; }
+.is-embedded .welcome { max-width: 560px; padding: 12px 0 8px; }
+.is-embedded .welcome-mark, .is-embedded .education-line { display: none; }
+.is-embedded .welcome h1 { text-align: left; font-size: clamp(23px, 4.8vw, 29px); letter-spacing: -.9px; margin: 0 0 8px; font-weight: 650; }
+.is-embedded .welcome > p { text-align: left; margin: 0; font-size: 13px; line-height: 1.5; }
+.is-embedded .prompt-grid { margin-top: 22px; gap: 8px; }
+.is-embedded .prompt-card { min-height: 64px; padding: 11px; gap: 10px; border-radius: 8px; background: #1d1d1d; border-color: #333; }
+.is-embedded .prompt-card:hover:not(:disabled) { background: #262626; border-color: #6e6e6e; transform: none; }
+.is-embedded .prompt-mark { width: 28px; height: 28px; border-radius: 5px; background: #2a2a2a; font-size: 14px; }
+.is-embedded .prompt-text strong { font-size: 12px; font-weight: 620; }
+.is-embedded .prompt-text > span { font-size: 10px; line-height: 1.35; }
+.is-embedded .prompt-arrow { display: none; }
+.is-embedded .messages { gap: 22px; max-width: 650px; }
+.is-embedded .message-content { font-size: 14px; line-height: 1.7; }
+.is-embedded .composer-area { padding: 10px 20px 12px; }
+.is-embedded .composer { border-radius: 9px; padding: 6px 7px 6px 12px; box-shadow: none; background: #1d1d1d; border-color: #414141; }
+.is-embedded .composer:focus-within { border-color: #a6a6a6; }
+.is-embedded .composer input { font-size: 16px; padding: 9px 0; }
+.is-embedded .send { border-radius: 6px; padding: 10px 12px; }
+.is-embedded .send span:first-child { display: none; }
+.embedded-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 9px; color: #a2a2a2; font-size: 10px; line-height: 1.4; }
+.embedded-reset { border: 0; background: transparent; color: #d6d6d6; padding: 4px 0; font-size: 11px; white-space: nowrap; }
+.embedded-reset:hover { color: #fff; }
+@media(max-width: 400px) {
+  .is-embedded .conversation { padding-inline: 12px; }
+  .is-embedded .composer-area { padding-inline: 12px; }
+  .is-embedded .prompt-grid { gap: 7px; }
+  .is-embedded .prompt-card { padding: 9px 7px; gap: 6px; }
+  .is-embedded .prompt-mark { width: 22px; height: 22px; font-size: 12px; }
+  .is-embedded .prompt-text strong { font-size: 10.5px; }
+  .is-embedded .prompt-text > span { font-size: 9px; }
+  .embedded-footer > span { text-align: right; max-width: 150px; }
+}
