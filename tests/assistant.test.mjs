@@ -148,9 +148,11 @@ test('AWS badge, verification and expiration are grounded in the profile', () =>
   assert.match(profileAnswer('What are her credentials?', profile), /AWS Serverless Demonstrated/);
   const answer = profileAnswer('Is Ridha AWS certified?', profile);
   assert.match(answer, /Amazon Web Services microcredential/);
-  assert.match(answer, /issued December 2026/);
+  assert.match(answer, /issued December 21, 2026/);
   assert.doesNotMatch(answer, /is AWS certified/i);
   assert.ok(answer.includes(profile.links.aws_serverless));
   const follow = profileAnswer('When does it expire?', profile, [{ role: 'assistant', content: answer }]);
-  assert.match(follow, /expires December 2027/);
+  assert.match(follow, /expires December 21, 2027/);
+  const lab = profileAnswer('Which services did the assessment cover?', profile, [{ role: 'assistant', content: answer }]);
+  assert.match(lab, /AWS Lambda.*Amazon API Gateway.*AWS Step Functions.*Amazon DynamoDB/);
 });

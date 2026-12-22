@@ -53,10 +53,11 @@ export function profileAnswer(question, profile, history = []) {
   const credentials = has('certification', 'certifications', 'certified', 'certs', 'certificate', 'certificates', 'credential', 'credentials', 'microcredential', 'microcredentials', 'badge', 'badges');
   const serverless = skills.certifications?.find(c => c.startsWith('AWS Serverless Demonstrated'));
   const priorBadge = /serverless demonstrated|aws (?:badge|cert|microcredential)|credly/i.test(cleanHistory(history).at(-1)?.content || '');
-  if (serverless && (has('aws serverless demonstrated', 'serverless demonstrated', 'credly') ||
+  if (serverless && (has('aws serverless demonstrated', 'serverless demonstrated', 'credly', 'serverless lab', 'serverless assessment') ||
       (has('aws', 'amazon web services', 'serverless') && (credentials || has('verify', 'verification', 'cert'))) ||
-      (priorBadge && (has('expire', 'expires', 'expiration', 'issued', 'verify', 'verification', 'link', 'valid until') || isFollowUp(question))))) {
-    return 'Ridha earned ' + serverless + '. Verify the badge on Credly: ' + profile.links.aws_serverless;
+      (priorBadge && (has('expire', 'expires', 'expiration', 'issued', 'verify', 'verification', 'link', 'valid until', 'lab', 'assessment', 'which services', 'what services') || isFollowUp(question))))) {
+    const wantsDetails = has('lab', 'assessment', 'services', 'test', 'cover', 'skills', 'involve') || isFollowUp(question);
+    return join('Ridha earned ' + serverless + '.', wantsDetails && profile.serverless_assessment, 'Verify the badge on Credly: ' + profile.links.aws_serverless);
   }
   if (isFollowUp(question)) {
     const prior = normalize(previousTopic(history));

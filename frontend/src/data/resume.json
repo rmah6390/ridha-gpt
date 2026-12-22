@@ -17,6 +17,7 @@
     "email": "rmah6390@gmail.com",
     "linkedin": "https://www.linkedin.com/in/ridha-mahmood"
   },
+  "serverless_assessment": "The timed, hands-on AWS lab covered AWS Lambda, Amazon API Gateway, AWS Step Functions, and Amazon DynamoDB.",
   "technical_skills": {
     "programming_languages": [
       "Python",
@@ -84,7 +85,7 @@
       "SOC 2"
     ],
     "certifications": [
-      "AWS Serverless Demonstrated (Amazon Web Services microcredential, issued December 2026, expires December 2027)",
+      "AWS Serverless Demonstrated (Amazon Web Services microcredential, issued December 21, 2026, expires December 21, 2027)",
       "HackerRank Software Engineer Intern (2025)",
       "Google: Troubleshooting and Debugging Techniques (2025)",
       "Google: Using Python to Interact with the OS (2025)",

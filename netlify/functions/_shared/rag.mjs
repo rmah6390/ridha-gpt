@@ -191,6 +191,7 @@ export async function buildContext(question, topK = 8) {
     "Contact: " + profile.contact.email + " | " + profile.links.linkedin_full + " | GitHub: " + profile.links.github,
     "Portfolio website: " + profile.links.portfolio + " | Latest resume PDF: " + profile.links.resume,
     "Credentials: " + profile.technical_skills.certifications.join("; "),
+    "AWS Serverless Demonstrated assessment: " + profile.serverless_assessment,
     "Verify AWS Serverless Demonstrated on Credly: " + profile.links.aws_serverless,
     "Honors: " + profile.technical_skills.honors_programs.join("; ")
   ].join("\n");
