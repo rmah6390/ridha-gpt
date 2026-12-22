@@ -143,3 +143,14 @@ test('AI works when available and quota error falls back without exposing billin
   await ask('projects');
   assert.equal(embeddings, before, 'quota cooldown avoids more paid calls');
 });
+
+test('AWS badge, verification and expiration are grounded in the profile', () => {
+  assert.match(profileAnswer('What are her credentials?', profile), /AWS Serverless Demonstrated/);
+  const answer = profileAnswer('Is Ridha AWS certified?', profile);
+  assert.match(answer, /Amazon Web Services microcredential/);
+  assert.match(answer, /issued December 2026/);
+  assert.doesNotMatch(answer, /is AWS certified/i);
+  assert.ok(answer.includes(profile.links.aws_serverless));
+  const follow = profileAnswer('When does it expire?', profile, [{ role: 'assistant', content: answer }]);
+  assert.match(follow, /expires December 2027/);
+});

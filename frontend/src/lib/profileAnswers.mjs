@@ -50,6 +50,14 @@ export function profileAnswer(question, profile, history = []) {
   if (has('recruiter', 'hiring manager', 'why hire', 'good candidate', 'stand out', 'makes her qualified', 'why should', 'what makes ridha', 'worth hiring')) {
     return 'As a recruiter, the key thing to know about Ridha is that she has hands-on experience building and testing AI-powered systems, not just coursework. At Maximus, she developed and tested a reusable AI routing layer for MVA, investigated three critical software defects, and helped integrate real-time dashboard controls. Her current teaching assistant role also shows that she can communicate complex technical concepts clearly.';
   }
+  const credentials = has('certification', 'certifications', 'certified', 'certs', 'certificate', 'certificates', 'credential', 'credentials', 'microcredential', 'microcredentials', 'badge', 'badges');
+  const serverless = skills.certifications?.find(c => c.startsWith('AWS Serverless Demonstrated'));
+  const priorBadge = /serverless demonstrated|aws (?:badge|cert|microcredential)|credly/i.test(cleanHistory(history).at(-1)?.content || '');
+  if (serverless && (has('aws serverless demonstrated', 'serverless demonstrated', 'credly') ||
+      (has('aws', 'amazon web services', 'serverless') && (credentials || has('verify', 'verification', 'cert'))) ||
+      (priorBadge && (has('expire', 'expires', 'expiration', 'issued', 'verify', 'verification', 'link', 'valid until') || isFollowUp(question))))) {
+    return 'Ridha earned ' + serverless + '. Verify the badge on Credly: ' + profile.links.aws_serverless;
+  }
   if (isFollowUp(question)) {
     const prior = normalize(previousTopic(history));
     const job = jobs.find(j => (j.aliases || []).some(a => includes(prior, a)));
@@ -85,8 +93,8 @@ export function profileAnswer(question, profile, history = []) {
     const base = 'Ridha is pursuing a Bachelor of Science in Computer Science at George Mason University and expects to graduate in Spring 2027.';
     return has('coursework', 'courses', 'classes', 'subjects') ? join(base, 'Her relevant coursework includes ' + list(edu.coursework) + '.') : base;
   }
-  if (has('certification', 'certifications', 'certified', 'certificate', 'certificates', 'credential', 'credentials')) {
-    return 'Ridha’s listed certifications include ' + list(skills.certifications || []) + '.';
+  if (credentials) {
+    return 'Ridha’s credentials include ' + list(skills.certifications || []) + '.';
   }
   if (has('honors', 'awards', 'deans list', 'scholarship', 'scholar', 'cci scholar') && !has('syncdata', 'internship')) {
     return 'Ridha’s honors include ' + list(skills.honors_programs || []) + '.';

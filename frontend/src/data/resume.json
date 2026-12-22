@@ -84,6 +84,7 @@
       "SOC 2"
     ],
     "certifications": [
+      "AWS Serverless Demonstrated (Amazon Web Services microcredential, issued December 2026, expires December 2027)",
       "HackerRank Software Engineer Intern (2025)",
       "Google: Troubleshooting and Debugging Techniques (2025)",
       "Google: Using Python to Interact with the OS (2025)",
@@ -236,6 +237,7 @@
     }
   ],
   "links": {
+    "aws_serverless": "https://www.credly.com/badges/36cda771-a6d8-49f5-be6b-e17e5f6eb38e/linked_in_profile",
     "github": "https://github.com/rmah6390",
     "linkedin_full": "https://www.linkedin.com/in/ridha-mahmood",
     "resume": "https://ridhamahmood.com/Ridha_Mahmood_Resume.pdf",
