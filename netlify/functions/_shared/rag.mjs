@@ -1,3 +1,4 @@
+import { experienceForAnswers } from "../../../frontend/src/data/maximus.mjs";
 // netlify/functions/_shared/rag.mjs
 import fs from "fs/promises";
 import path from "path";
@@ -42,6 +43,7 @@ export async function loadResume() {
   try {
     raw = await fs.readFile(p, "utf-8");
     _resumeCache = JSON.parse(raw);
+    _resumeCache.experience = experienceForAnswers(_resumeCache.experience);
   } catch (e) {
     console.error("resume.json parse error:", e.message);
     throw new Error("Profile JSON is invalid. Fix resume.json (check commas/quotes/newlines).");

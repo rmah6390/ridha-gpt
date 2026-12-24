@@ -1,3 +1,4 @@
+import { experienceForAnswers } from '../data/maximus.mjs';
 import { cleanHistory, isFollowUp, previousTopic } from './conversation.mjs';
 // Natural, short responses grounded exclusively in the public professional profile.
 // This deterministic fallback is used only when the OpenAI service is unavailable.
@@ -32,7 +33,7 @@ export function profileAnswer(question, profile, history = []) {
   const q = normalize(question);
   const has = (...phrases) => phrases.some(phrase => includes(q, phrase));
   const skills = profile.technical_skills || {};
-  const jobs = profile.experience || [];
+  const jobs = experienceForAnswers(profile.experience);
   const projects = profile.projects || [];
   const current = jobs.find(j => j.end === 'Present');
   const edu = profile.education?.[0];
@@ -44,6 +45,16 @@ export function profileAnswer(question, profile, history = []) {
   }
   if (has('portfolio website', 'personal website', 'portfolio link', 'ridhamahmood com') && !has('project', 'projects', 'built', 'how does')) return 'You can explore Ridha’s engineering portfolio at ' + profile.links.portfolio + '.';
   if (has('salary', 'compensation', 'age', 'address', 'phone', 'gpa', 'visa', 'sponsorship', 'references', 'married', 'religion', 'politics')) return unknown;
+  const maximus = jobs.find(j => j.company === 'Maximus');
+  if (maximus && !has('entire', 'whole') && !jobs.some(j => j !== maximus && includes(q, j.company.toLowerCase()))) {
+    if (has('vp of enterprise platforms', 'internship extension', 'extended internship') ||
+        (has('maximus', 'mva', 'internship') && has('leadership', 'pitch', 'pitched', 'extension', 'extended', 'presented'))) {
+      return 'Ridha pitched the Maximus Virtual Assistant platform to senior leadership, including the VP of Enterprise Platforms. She earned an internship extension to continue development and testing of the AI routing layer.';
+    }
+    if (has('aws services', 'aws tools') && has('how many', 'maximus', 'mva', 'internship')) {
+      return 'The Maximus project used 9+ AWS services, including Amazon Connect, Amazon Bedrock, Amazon Q in Connect, AWS Lambda, and Amazon EC2. Ridha built and tested the AI routing layer for 3 specialist agents.';
+    }
+  }
   if (has('entire mva', 'whole mva', 'entire virtual assistant', 'whole virtual assistant', 'entire platform', 'whole platform') && has('mva', 'maximus', 'virtual assistant')) {
     return 'Ridha did not develop the entire Maximus Virtual Assistant (MVA). She designed, developed, and tested its reusable, contact center-agnostic AI routing layer, using Amazon Connect, Amazon Bedrock, and Amazon Q in Connect. It supported three specialist AI agents, cross-agent handoffs, and backend-enforced three-tier identity verification.';
   }
@@ -84,7 +95,7 @@ export function profileAnswer(question, profile, history = []) {
     return 'Beyond her computer science studies, Ridha has practical experience taking AI and software systems from development through testing. At Maximus, she developed and tested a reusable AI routing layer for MVA that supported three specialist AI agents and root-caused three critical software defects. She also supports four sections of a senior-level computing ethics and law course at GMU.';
   }
   if (has('clearance', 'citizenship', 'citizen', 'work authorization', 'eligible for clearance', 'security clearance')) {
-    return 'Ridha’s profile lists U.S. citizenship and eligibility for a security clearance. It does not state that she currently holds an active clearance.';
+    return [profile.eligibility?.citizenship, profile.eligibility?.clearance, profile.eligibility?.active_clearance && 'Active clearance: ' + profile.eligibility.active_clearance].filter(Boolean).join('. ') + '.';
   }
   if (has('contact', 'email', 'linkedin', 'reach out', 'get in touch', 'connect with')) {
     return 'You can contact Ridha at ' + profile.contact.email + ' or connect with her on LinkedIn at ' + profile.links.linkedin_full + '.';
@@ -121,7 +132,7 @@ export function profileAnswer(question, profile, history = []) {
     return compact(projects.map((p,i) => i === 0 ? p.desc : p.desc.replace(/^Ridha built /, 'She also built '))) + ' You can explore Ridha-GPT at ' + projectLink(projects[0]) + ' and Safefier at ' + projectLink(projects[1]) + '.';
   }
   if (has('most recent internship', 'most recent completed internship', 'latest internship', 'last internship', 'last role', 'recent internship', 'recent role', 'previous internship') && !has('project', 'projects')) {
-    return compact('Ridha’s most recent completed internship was at Maximus, where she worked on the CX AI Innovation team from May to October 2026.', 'She developed and tested a reusable, contact center-agnostic AI routing layer for MVA, built an AWS-based intent classification pipeline, and helped debug critical platform issues.');
+    return compact('Ridha’s most recent completed internship was on the CX AI Innovation team from May to October 2026.', maximus?.overview);
   }
   if (has('current role', 'currently', 'current job', 'right now', 'present role')) return current.overview;
   if (has('summary', 'summarize', 'brief', 'introduce', 'overview', 'background', 'who is ridha', 'about ridha', 'tell me about yourself', 'tell me about ridha')) return profile.summary;
@@ -137,7 +148,7 @@ export function profileAnswer(question, profile, history = []) {
     return 'Ridha’s strongest technical areas are software engineering, AWS cloud systems, generative AI, and software testing. She works with Python, Java, JavaScript/TypeScript, SQL, React, and Node.js, and has practical experience with Amazon Connect, Bedrock, Lambda, REST APIs, and WebSockets.';
   }
   if (has('experience', 'most recent experience', 'work history', 'intern', 'internship', 'internships', 'employment', 'worked', 'work experience', 'professional experience', 'work at', 'roles', 'companies', 'jobs') && !has('with', 'using', 'in aws', 'in ai', 'in python', 'in java', 'in testing', 'in cybersecurity')) {
-    return 'Ridha recently worked as a Systems Engineering Intern at Maximus, designing, developing, and testing a reusable AI routing layer for MVA. She currently serves as an undergraduate teaching assistant at George Mason University. Her previous experience includes software and AI development at SyncData.ai and process automation at DLT Solutions.';
+    return 'Ridha recently worked as a Systems Engineering Intern at Maximus, building and testing an AI routing layer for 3 specialist agents on a project using 9+ AWS services. She presented the platform to the VP of Enterprise Platforms and earned an internship extension. She currently serves as an undergraduate teaching assistant at George Mason University. Her previous experience includes software and AI development at SyncData.ai and process automation at DLT Solutions.';
   }
   // A specific tool or technique can be answered with the most relevant recorded accomplishment.
   const facts = [...jobs.flatMap(j => (j.bullets || []).map(text => ({text, label:j.company, kind:'job'}))), ...projects.flatMap(p => (p.details || []).map(text => ({text, label:p.name.split('|')[0].trim(), kind:'project'})))];
