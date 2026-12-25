@@ -18,3 +18,10 @@
   external_node_modules  = ["openai"]
   included_files         = ["frontend/src/data/resume.json"]
 
+
+[[headers]]
+  for = "/Ridha_Mahmood_Resume.pdf"
+  [headers.values]
+    Content-Type = "application/pdf"
+    Content-Disposition = "inline; filename=Ridha_Mahmood_Resume.pdf"
+    Cache-Control = "public, max-age=0, must-revalidate"

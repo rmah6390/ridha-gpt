@@ -111,13 +111,15 @@
         "AI routing layer",
         "contact center-agnostic routing layer"
       ],
-      "overview": "At Maximus, Ridha designed, developed, and tested a reusable, contact center-agnostic AI routing layer for the Maximus Virtual Assistant (MVA) using Amazon Connect, Amazon Bedrock, and Amazon Q in Connect. Her contribution was the routing layer, not development of the entire MVA platform. She also worked on intent classification, regression testing, and real-time dashboard integrations.",
+      "overview": "As a Systems Engineering Intern at Maximus, Ridha built and tested a reusable AI routing layer for the Maximus Virtual Assistant (MVA). The project used 9+ AWS services and supported handoffs among 3 specialist AI agents. She pitched the platform to senior leadership, including the VP of Enterprise Platforms, and earned an internship extension to continue development and testing.",
       "bullets": [
-        "She developed and tested a universal AI routing layer designed for use across contact centers, supporting three specialist AI agents for Account, Repayment, and Appeals, cross-agent handoffs, and backend-enforced three-tier identity verification.",
-        "She built a multi-intent classification pipeline using Claude on Amazon Bedrock and AWS Lambda, refining prompts and validating results against real call transcripts to improve classification accuracy.",
-        "She identified and root-caused three critical software defects involving model hallucination, JSON parsing, and session-state contamination, then validated each fix through end-to-end regression testing.",
-        "She partnered with a teammate to build REST API endpoints and WebSocket real-time updates for an AWS EC2 operations dashboard with four supervisor controls: monitor, barge-in, queue transfer, and return to bot.",
-        "She used GitHub Copilot and Claude Code, presented demos to leadership, and earned an extension beyond her summer internship."
+        "She built and tested a reusable AI routing layer for the Maximus Virtual Assistant (MVA). The project used 9+ AWS services, including Amazon Connect, Amazon Bedrock, and Amazon Q in Connect. The routing layer was designed for reuse across contact centers.",
+        "She developed a multi-intent classifier with Claude on Amazon Bedrock and AWS Lambda. She refined prompts and evaluated routing across diverse caller scenarios at scale using real call transcripts.",
+        "She supported handoffs among 3 specialist AI agents for Account, Repayment, and Appeals with 3-tier identity verification enforced by the backend.",
+        "She collaborated on REST APIs and real-time WebSocket updates for an Amazon EC2 dashboard with 4 supervisor controls to monitor calls, join conversations, transfer callers to a queue, or return them to the assistant.",
+        "She diagnosed 3 critical defects involving LLM hallucinations, JSON parsing, and session-state contamination. She verified the fixes through end-to-end regression testing.",
+        "She pitched the platform to senior leadership, including the VP of Enterprise Platforms, and earned an internship extension to continue development and testing.",
+        "She used GitHub Copilot and Claude Code during the internship."
       ]
     },
     {
@@ -240,7 +242,7 @@
     "aws_serverless": "https://www.credly.com/badges/36cda771-a6d8-49f5-be6b-e17e5f6eb38e/linked_in_profile",
     "github": "https://github.com/rmah6390",
     "linkedin_full": "https://www.linkedin.com/in/ridha-mahmood",
-    "resume": "https://ridhamahmood.com/Ridha_Mahmood_Resume.pdf",
+    "resume": "https://ridha-gpts.netlify.app/Ridha_Mahmood_Resume.pdf",
     "portfolio": "https://ridhamahmood.com"
   }
 }
